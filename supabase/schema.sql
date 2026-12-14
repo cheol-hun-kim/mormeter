@@ -12,6 +12,8 @@ create table if not exists public.affiliate_clicks (
 
 alter table public.affiliate_clicks enable row level security;
 
+grant insert on table public.affiliate_clicks to anon;
+
 drop policy if exists "Allow anonymous bounded click inserts" on public.affiliate_clicks;
 create policy "Allow anonymous bounded click inserts"
   on public.affiliate_clicks

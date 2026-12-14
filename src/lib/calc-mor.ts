@@ -26,6 +26,7 @@ export interface MorPlatformSpec {
   partnerKey: string;
   fixedMonthlyUsd: number;
   basePct: number;
+  lsPromoBasePct?: number;
   fixedPerTxUsd: number;
   tiers?: MorTierSpec[];
   intlCardSurchargePct: number;
@@ -33,8 +34,13 @@ export interface MorPlatformSpec {
   recurringAddPct: number;
   taxCalcPct: number;
   disputeFeeUsd: number;
+  localPayoutFixedMonthlyUsd?: number;
+  localPayoutPct?: number;
+  localPayoutPerWithdrawalUsd?: number;
+  localPayoutUnder1kUsd?: number;
   intlPayoutPct: number;
   intlPayoutMinUsd: number;
+  intlPayoutFlatUsd?: number;
   summary: string;
 }
 
@@ -48,6 +54,7 @@ export interface MorWorkloadInput {
   includeDiyTaxOverhead: boolean;
   diyTaxOverheadMonthlyUsd: number;
   payoutMode: PayoutMode;
+  useLemonSqueezyPromo?: boolean;
 }
 
 export interface MorPlatformResult {
@@ -107,7 +114,9 @@ export function sanitizeMorInput(raw: Partial<MorWorkloadInput>): MorWorkloadInp
     clampFinite(raw.averageOrderValueUsd, 49, 1, Math.min(100_000, monthlyGrossUsd))
   );
   const internationalSharePct = round2(clampFinite(raw.internationalSharePct, 45, 0, 100));
-  const fxConversionSharePct = round2(clampFinite(raw.fxConversionSharePct, 25, 0, 100));
+  const fxConversionSharePct = round2(
+    Math.min(internationalSharePct, clampFinite(raw.fxConversionSharePct, 25, 0, 100))
+  );
   const isRecurring = raw.isRecurring === undefined ? true : Boolean(raw.isRecurring);
   const chargebackRatePct = round2(clampFinite(raw.chargebackRatePct, 0.2, 0, 5));
   const includeDiyTaxOverhead =
@@ -117,6 +126,7 @@ export function sanitizeMorInput(raw: Partial<MorWorkloadInput>): MorWorkloadInp
   );
   const payoutMode: PayoutMode =
     raw.payoutMode === 'international' ? 'international' : 'local';
+  const useLemonSqueezyPromo = Boolean(raw.useLemonSqueezyPromo);
 
   return {
     monthlyGrossUsd,
@@ -127,7 +137,8 @@ export function sanitizeMorInput(raw: Partial<MorWorkloadInput>): MorWorkloadInp
     chargebackRatePct,
     includeDiyTaxOverhead,
     diyTaxOverheadMonthlyUsd,
-    payoutMode
+    payoutMode,
+    useLemonSqueezyPromo
   };
 }
 
@@ -144,7 +155,12 @@ function computeTieredBreakdown(
   const intlRatio = input.internationalSharePct / 100;
   const fxRatio = input.fxConversionSharePct / 100;
 
-  const baseAndMorFeeUsd = gross * basePct + txCount * fixedPerTxUsd;
+  const effectiveBasePct =
+    spec.id === 'stripeManaged' && input.useLemonSqueezyPromo && spec.lsPromoBasePct
+      ? spec.lsPromoBasePct
+      : basePct;
+
+  const baseAndMorFeeUsd = gross * effectiveBasePct + txCount * fixedPerTxUsd;
   const intlFeeUsd = gross * intlRatio * spec.intlCardSurchargePct;
   const fxFeeUsd = gross * fxRatio * spec.fxSurchargePct;
   const intlAndFxFeeUsd = intlFeeUsd + fxFeeUsd;
@@ -155,14 +171,31 @@ function computeTieredBreakdown(
 
   const disputeFeeUsd = disputeCount * spec.disputeFeeUsd;
 
-  const payoutTransferFeeUsd =
-    input.payoutMode === 'international' && spec.intlPayoutPct > 0
-      ? Math.max(
-          spec.intlPayoutMinUsd,
-          Math.max(0, gross - baseAndMorFeeUsd - intlAndFxFeeUsd - billingAndTaxFeeUsd - disputeFeeUsd - fixedMonthlyUsd) *
-            spec.intlPayoutPct
-        )
-      : 0;
+  const withdrawableUsd = Math.max(
+    0,
+    gross - baseAndMorFeeUsd - intlAndFxFeeUsd - billingAndTaxFeeUsd - disputeFeeUsd - fixedMonthlyUsd
+  );
+
+  let payoutTransferFeeUsd = 0;
+  if (withdrawableUsd > 0) {
+    if (input.payoutMode === 'local') {
+      const pctFee = spec.localPayoutPct ? withdrawableUsd * spec.localPayoutPct : 0;
+      const under1kFee =
+        spec.localPayoutUnder1kUsd && withdrawableUsd < 1000 ? spec.localPayoutUnder1kUsd : 0;
+      payoutTransferFeeUsd =
+        (spec.localPayoutFixedMonthlyUsd || 0) +
+        (spec.localPayoutPerWithdrawalUsd || 0) +
+        pctFee +
+        under1kFee;
+    } else {
+      const flatWire = spec.intlPayoutFlatUsd || 0;
+      const pctWire =
+        spec.intlPayoutPct > 0
+          ? Math.max(spec.intlPayoutMinUsd, withdrawableUsd * spec.intlPayoutPct)
+          : 0;
+      payoutTransferFeeUsd = flatWire + pctWire;
+    }
+  }
 
   const diyTaxOpsUsd =
     !spec.isMor && input.includeDiyTaxOverhead ? input.diyTaxOverheadMonthlyUsd : 0;

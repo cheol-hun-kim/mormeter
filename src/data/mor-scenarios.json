@@ -83,11 +83,11 @@
         "payoutMode": "local"
       },
       "useCaseSummary": "$50,000/mo B2B seats at $99 AOV (505 tx/mo, low 0.1% disputes, 35% international).",
-      "whyPlatformWins": "At $50K MRR and $99 tickets, Polar Growth ($100/mo + 3.6% + $0.35) and Creem (3.9% + $0.40) compete tightly around ~4.3%–4.4% effective rate, both outperforming Paddle (5.5%) and Stripe Managed Payments (7.2%+).",
+      "whyPlatformWins": "At $50K MRR and $99 tickets, Creem (4.33%) and Polar Growth ($100/mo + 3.6% + $0.35, ~4.94% incl. intl/payouts) both outperform Paddle (5.9% incl. FX) and Stripe Managed Payments (8.1%+).",
       "faqs": [
         {
           "q": "Why does $50K MRR still favor tiered MoRs over Stripe Managed Payments?",
-          "a": "Stripe Managed Payments charges ~7.2%+ blended with international/FX buyers compared to ~4.3%–4.4% on Polar Growth or Creem—saving over $1,300/mo."
+          "a": "Stripe Managed Payments charges ~8.1%+ blended across recurring Billing, international cards, and FX compared to ~4.3%–4.9% on Creem or Polar Growth—saving over $1,600/mo."
         },
         {
           "q": "What is the effective fee percentage on Paddle at $99 AOV?",
@@ -190,7 +190,7 @@
         },
         {
           "q": "At $100K/mo, does Stripe DIY with custom enterprise tax CPA beat all MoRs?",
-          "a": "Yes—even factoring in $500/mo tax-filing overhead, Stripe DIY saves ~$500–$1,500/mo over 5% MoRs if your finance team can shoulder sales-tax registrations."
+          "a": "At 30% international cards and $500/mo tax-filing CPA overhead, Stripe DIY ($5,263/mo, 5.26%) only edges Paddle ($5,404/mo incl. FX) by ~$141/mo and still trails Polar Growth ($4,465/mo) and Creem ($3,985/mo). Stripe DIY mainly wins when domestic US share nears 90%+."
         },
         {
           "q": "Can high-volume SaaS negotiate custom Paddle pricing below 5%?",
@@ -219,7 +219,7 @@
       "faqs": [
         {
           "q": "At $5K MRR, is Polar Pro cheaper than Polar Starter?",
-          "a": "Yes—at $5,000 gross and $29 AOV, Polar Pro saves ~$57 in variable percentage/per-tx fees against a $20 fixed fee, yielding net savings."
+          "a": "Yes—at $5,000 gross and $29 AOV, Polar Pro saves ~$77 in variable percentage/per-tx fees against a $20 fixed fee, yielding ~$57/mo net savings."
         },
         {
           "q": "Should a $5K founder pick Stripe DIY instead of an MoR?",
@@ -256,7 +256,7 @@
         },
         {
           "q": "Does Stripe DIY beat Paddle at $30K US-heavy MRR?",
-          "a": "Yes—at 15% international share and $250/mo tax filing overhead, Stripe DIY saves several hundred dollars monthly compared to Paddle's 5.0% flat rate."
+          "a": "Yes—at 15% international share and $250/mo tax filing overhead, Stripe DIY ($1,760/mo) saves ~$95/mo compared to Paddle ($1,854/mo incl. FX), while Polar Growth ($1,549/mo) and Creem ($1,438/mo) remain lower."
         },
         {
           "q": "When should US-only founders switch to an MoR anyway?",

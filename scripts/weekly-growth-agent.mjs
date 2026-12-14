@@ -95,22 +95,37 @@ async function readJson(filePath, fallback) {
 }
 
 async function checkLiveRoutes(siteUrl) {
-  const routes = ['/', '/mor-calculator/', '/lemon-squeezy-migration/', '/methodology/', '/llms.txt'];
+  const routes = [
+    '/',
+    '/mor-calculator/',
+    '/lemon-squeezy-migration/',
+    '/compare/paddle-vs-polar/',
+    '/scenarios/bootstrapped-saas-5k-mrr-first-mor/',
+    '/methodology/',
+    '/llms.txt'
+  ];
   let okCount = 0;
   for (const r of routes) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const res = await fetch(`${siteUrl.replace(/\/$/, '')}${r}`, {
+        signal: controller.signal,
         headers: { 'User-Agent': 'MoRMeter-CEO-Audit/1.0' }
       });
       if (res.ok) okCount += 1;
-    } catch {}
+    } catch {
+      // counted as non-OK below
+    } finally {
+      clearTimeout(timer);
+    }
   }
   return { okCount, total: routes.length };
 }
 
 async function querySupabaseMetrics(supabaseUrl, serviceRoleKey) {
   if (!supabaseUrl || !serviceRoleKey) {
-    return { clicks14d: 0, subscribersCount: 0 };
+    return { clicks14d: 0, subscribersCount: 0, warnings: [] };
   }
   const sinceIso = new Date(Date.now() - 14 * 86400 * 1000).toISOString();
   const headers = {
@@ -121,28 +136,41 @@ async function querySupabaseMetrics(supabaseUrl, serviceRoleKey) {
 
   let clicks14d = 0;
   let subscribersCount = 0;
+  const warnings = [];
 
   try {
     const res1 = await fetch(
       `${supabaseUrl.replace(/\/$/, '')}/rest/v1/affiliate_clicks?site=eq.mormeter&created_at=gte.${encodeURIComponent(sinceIso)}&select=id`,
       { headers }
     );
-    const range1 = res1.headers.get('content-range') || '';
-    const m1 = range1.match(/\/(\d+)$/);
-    if (m1) clicks14d = Number(m1[1]);
-  } catch {}
+    if (!res1.ok) {
+      warnings.push(`Supabase clicks query HTTP ${res1.status}`);
+    } else {
+      const range1 = res1.headers.get('content-range') || '';
+      const m1 = range1.match(/\/(\d+)$/);
+      if (m1) clicks14d = Number(m1[1]);
+    }
+  } catch (err) {
+    warnings.push(`Supabase clicks query failed: ${err?.message || 'network'}`);
+  }
 
   try {
     const res2 = await fetch(
       `${supabaseUrl.replace(/\/$/, '')}/rest/v1/email_subscribers?site=eq.mormeter&select=id`,
       { headers }
     );
-    const range2 = res2.headers.get('content-range') || '';
-    const m2 = range2.match(/\/(\d+)$/);
-    if (m2) subscribersCount = Number(m2[1]);
-  } catch {}
+    if (!res2.ok) {
+      warnings.push(`Supabase subscribers query HTTP ${res2.status}`);
+    } else {
+      const range2 = res2.headers.get('content-range') || '';
+      const m2 = range2.match(/\/(\d+)$/);
+      if (m2) subscribersCount = Number(m2[1]);
+    }
+  } catch (err) {
+    warnings.push(`Supabase subscribers query failed: ${err?.message || 'network'}`);
+  }
 
-  return { clicks14d, subscribersCount };
+  return { clicks14d, subscribersCount, warnings };
 }
 
 async function main() {
@@ -160,6 +188,7 @@ async function main() {
   const backlogData = await readJson(backlogPath, { scenarios: [] });
   const comparisonsData = await readJson(comparisonsPath, { pairs: [] });
 
+  const promotedMarkerPath = path.join(ROOT_DIR, '.last-promoted-count');
   let promotedCount = 0;
   if (isExpand) {
     const { picked, remaining } = selectNextBacklogScenarios(
@@ -168,6 +197,7 @@ async function main() {
       2
     );
     promotedCount = picked.length;
+    await fs.writeFile(promotedMarkerPath, String(promotedCount), 'utf8').catch(() => {});
     if (picked.length > 0) {
       await fs.writeFile(
         scenariosPath,
@@ -186,13 +216,24 @@ async function main() {
       console.log('No remaining MoRMeter backlog scenarios to promote.');
     }
     if (!args.has('--report')) return;
+  } else {
+    try {
+      const markerRaw = await fs.readFile(promotedMarkerPath, 'utf8');
+      const parsedMarker = Number(markerRaw.trim());
+      if (Number.isFinite(parsedMarker) && parsedMarker > 0) {
+        promotedCount = parsedMarker;
+      }
+      await fs.unlink(promotedMarkerPath).catch(() => {});
+    } catch {}
   }
 
   const audit = await runDataIntegrityAudit({ rootDir: ROOT_DIR });
-  const live = isDry ? { okCount: 5, total: 5 } : await checkLiveRoutes(siteUrl);
+  const live = isDry ? { okCount: 7, total: 7 } : await checkLiveRoutes(siteUrl);
   const metrics = isDry
-    ? { clicks14d: 0, subscribersCount: 0 }
+    ? { clicks14d: 0, subscribersCount: 0, warnings: [] }
     : await querySupabaseMetrics(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+  const combinedWarnings = [...(audit.warnings || []), ...(metrics.warnings || [])];
 
   const totalPages = 4 + (comparisonsData.pairs || []).length + (scenariosData.scenarios || []).length;
   const dateIso = new Date().toISOString().slice(0, 10);
@@ -203,7 +244,7 @@ async function main() {
     liveChecksTotal: live.total,
     integrityOk: audit.ok,
     integrityChecksCount: audit.checks.length,
-    integrityWarnings: audit.warnings,
+    integrityWarnings: combinedWarnings,
     totalPages,
     promotedCount,
     remainingBacklogCount: (backlogData.scenarios || []).length,

@@ -66,6 +66,7 @@ async function runGate2() {
 }
 
 async function runGate3() {
+  let g3Errors = 0;
   const codeFiles = await walkFiles(SRC_DIR, ['.ts', '.js', '.mjs', '.astro', '.css']);
   const secretPattern = /(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,})/;
   const alertPattern = /\b(window\.)?(alert|confirm|prompt)\s*\(/;
@@ -73,17 +74,19 @@ async function runGate3() {
   for (const file of codeFiles) {
     const content = await fs.readFile(file, 'utf8');
     const rel = path.relative(ROOT_DIR, file);
-    if (secretPattern.test(content)) fail('Gate 3', `Hardcoded secret pattern in ${rel}`);
-    if (alertPattern.test(content)) fail('Gate 3', `Native alert/confirm/prompt in ${rel}`);
-    if (/\.innerHTML\s*=/.test(content)) fail('Gate 3', `Direct innerHTML assignment in ${rel}`);
+    if (secretPattern.test(content)) { fail('Gate 3', `Hardcoded secret pattern in ${rel}`); g3Errors++; }
+    if (alertPattern.test(content)) { fail('Gate 3', `Native alert/confirm/prompt in ${rel}`); g3Errors++; }
+    if (/\.innerHTML\s*=/.test(content)) { fail('Gate 3', `Direct innerHTML assignment in ${rel}`); g3Errors++; }
   }
 
   const headersFile = await fs.readFile(path.join(ROOT_DIR, 'public', '_headers'), 'utf8');
   for (const h of ['X-Frame-Options', 'X-Content-Type-Options', 'Content-Security-Policy']) {
-    if (!headersFile.includes(h)) fail('Gate 3', `Missing ${h} in public/_headers`);
+    if (!headersFile.includes(h)) { fail('Gate 3', `Missing ${h} in public/_headers`); g3Errors++; }
   }
 
-  pass('Gate 3', 'Zero secrets, zero innerHTML/alert, allowlisted partner URLs & security headers verified');
+  if (g3Errors === 0) {
+    pass('Gate 3', 'Zero secrets, zero innerHTML/alert, allowlisted partner URLs & security headers verified');
+  }
 }
 
 async function runGate4() {
@@ -106,8 +109,13 @@ async function runGate4() {
     fail('Gate 4', 'Missing Day/Night tokens or --text-on-accent lock');
   } else if (!globalCss.includes('pointer-events: none')) {
     fail('Gate 4', 'Missing pointer-events: none protection on hidden overlays');
+  } else if (
+    /\b0\.75rem\b|\b0\.6875rem\b/.test(globalCss) ||
+    /padding:\s*20px|padding:\s*10px\s+18px|min-height:\s*36px/.test(globalCss)
+  ) {
+    fail('Gate 4', 'Design rule regression in global.css (<13px typography or banned off-8pt spacing)');
   } else {
-    pass('Gate 4', 'Zero-AI-Slop rules, Day/Night semantic pairing, and overlay protection verified');
+    pass('Gate 4', 'Zero-AI-Slop rules, Day/Night semantic pairing, >=13px type, 8pt scale & overlay protection verified');
   }
 }
 
@@ -131,30 +139,49 @@ async function runGate5() {
     knownRoutes.add(rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '/')}`);
   }
 
+  let g5Errors = 0;
   for (const f of htmlFiles) {
     const html = await fs.readFile(f, 'utf8');
     const rel = path.relative(DIST_DIR, f);
     if (/\$null|\$undefined|NaN\/mo|\bInfinity\/mo/.test(html)) {
       fail('Gate 5', `Found unrendered value leak in ${rel}`);
+      g5Errors++;
+    }
+    if (!/<h1[\s>]/i.test(html)) {
+      fail('Gate 5', `Missing <h1> heading in ${rel}`);
+      g5Errors++;
+    }
+    if (!/property="og:image"/.test(html)) {
+      fail('Gate 5', `Missing og:image meta tag in ${rel}`);
+      g5Errors++;
+    }
+    if (rel.replace(/\\/g, '/') === 'methodology/index.html' && /(StripeManaged:|StripeDiy:)/i.test(html)) {
+      fail('Gate 5', 'Raw camelCase JSON key leaked in methodology/index.html');
+      g5Errors++;
     }
     const hrefs = [...html.matchAll(/href="(\/[^"#?]+)"/g)].map((m) => m[1]);
     for (const href of hrefs) {
-      if (href.startsWith('/_astro') || href.endsWith('.svg') || href.endsWith('.css')) continue;
+      if (href.startsWith('/_astro') || href.endsWith('.svg') || href.endsWith('.css') || href.endsWith('.png')) continue;
       const norm = href.endsWith('/') || href === '/llms.txt' ? href : `${href}/`;
       if (!knownRoutes.has(norm)) {
         fail('Gate 5', `Broken internal link "${href}" in ${rel}`);
+        g5Errors++;
       }
     }
   }
 
-  const sitemapPath = path.join(DIST_DIR, 'sitemap-index.xml');
-  try {
-    await fs.access(sitemapPath);
-  } catch {
-    fail('Gate 5', 'Missing dist/sitemap-index.xml');
+  for (const required of ['sitemap-index.xml', '404.html', 'og-image.png']) {
+    try {
+      await fs.access(path.join(DIST_DIR, required));
+    } catch {
+      fail('Gate 5', `Missing dist/${required}`);
+      g5Errors++;
+    }
   }
 
-  pass('Gate 5', `${htmlFiles.length} built HTML pages, sitemap, and internal links verified`);
+  if (g5Errors === 0) {
+    pass('Gate 5', `${htmlFiles.length} built HTML pages, H1s, 404.html, og:image, sitemap & internal links verified`);
+  }
 }
 
 async function main() {

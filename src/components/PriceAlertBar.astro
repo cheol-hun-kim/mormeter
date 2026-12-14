@@ -8,7 +8,7 @@ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || '';
 const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
 ---
 
-<div class="surface-card alert-bar-root" data-source-path={sourcePath} style="padding: 20px 24px;">
+<div class="surface-card alert-bar-root" data-source-path={sourcePath}>
   <form
     class="alert-bar-form"
     style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;"
@@ -26,7 +26,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
       </span>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; justify-content: flex-end; align-items: center;">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; align-items: center; width: 100%;">
       <input
         type="text"
         name="website_hp"
@@ -35,19 +35,19 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         aria-hidden="true"
         style="position: absolute; left: -9999px; width: 1px; height: 1px;"
       />
-      <label class="sr-only" for={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '')}`}>
+      <label class="sr-only" for={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '') || 'home'}`}>
         Work email address
       </label>
       <input
-        id={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '')}`}
+        id={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '') || 'home'}`}
         type="email"
         name="email"
         required
         placeholder="founder@company.com"
         class="input-control"
-        style="max-width: 260px; min-width: 200px; flex: 1 1 200px;"
+        style="flex: 1 1 200px; width: 100%;"
       />
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-primary" style="flex: 0 0 auto;">
         Notify Me
       </button>
     </div>
@@ -81,7 +81,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         if (!supabaseUrl || !supabaseAnon) {
           emailInput.value = '';
           if (typeof window.showMorToast === 'function') {
-            window.showMorToast('Email alerts open once Supabase telemetry keys are linked.');
+            window.showMorToast('Live fee alerts are paused on this preview build.');
           }
           return;
         }
@@ -99,7 +99,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           reqHeaders.Authorization = 'Bearer ' + supabaseAnon;
         }
 
-        fetch(supabaseUrl + '/rest/v1/email_subscribers', {
+        fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/email_subscribers', {
           method: 'POST',
           headers: reqHeaders,
           body: JSON.stringify({

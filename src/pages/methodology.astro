@@ -10,6 +10,14 @@ const jsonLd = {
   description:
     'Published formulas, international card surcharges, currency conversion layers, and automated Polar tier selection behind MoRMeter.'
 };
+const platformLabels: Record<string, string> = {
+  paddle: 'Paddle',
+  polar: 'Polar.sh',
+  creem: 'Creem',
+  dodo: 'Dodo Payments',
+  stripeManaged: 'Stripe Managed Payments',
+  stripeDiy: 'Stripe DIY (Billing + Tax)'
+};
 ---
 
 <BaseLayout
@@ -34,41 +42,41 @@ const jsonLd = {
       </div>
 
       <div class="grid-2">
-        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
           <h3>1. Base Processing + MoR Markup</h3>
           <p style="font-size: 0.9375rem;">
             Computed as Gross Volume × Platform Percentage + Monthly Transactions × Fixed Fee. Polar.sh evaluates Starter ($0), Pro ($20), Growth ($100), and Scale ($400) simultaneously and selects whichever minimizes total monthly fee drag.
           </p>
         </div>
 
-        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
           <h3>2. Cross-Border &amp; FX Surcharges</h3>
           <p style="font-size: 0.9375rem;">
-            Applied strictly to the share of buyers paying with non-US cards (+1.5% on Polar, Dodo, Stripe) and multi-currency payouts (+1.0% on Stripe). Flat cross-border MoRs (Paddle, Creem) charge 0% extra on foreign cards.
+            Applied strictly to the share of buyers paying with non-US cards (+1.5% on Polar, Dodo, Stripe) and multi-currency checkout conversions (+1.0% on Stripe, ~2.0% on Paddle). Creem absorbs cross-border card fees into its flat 3.9% + $0.40 rate.
           </p>
         </div>
 
-        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
           <h3>3. Recurring Billing &amp; Sales Tax Ops</h3>
           <p style="font-size: 0.9375rem;">
-            Subscriptions add +0.5% on Dodo and +0.7% on Stripe Billing (+0.5% Stripe Tax). For non-MoR setups (Stripe DIY), optional CPA / multi-jurisdiction VAT filing overhead is explicitly separated so founders can toggle it on or off.
+            Recurring subscriptions add +0.5% on Dodo and +0.7% on Stripe Billing (plus +0.5% Stripe Tax for Stripe DIY). Non-MoR setups also separate multi-jurisdiction CPA / VAT filing retainers so founders can toggle them on or off.
           </p>
         </div>
 
-        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
           <h3>4. Chargebacks &amp; International Payouts</h3>
           <p style="font-size: 0.9375rem;">
-            Disputes multiply expected monthly chargeback count by each vendor's dispute fee ($15 on most MoRs, $30 on Dodo). International SWIFT/FX payout spreads are modeled cleanly when toggled away from local ACH/SEPA transfers.
+            Disputes multiply expected monthly chargeback count by each vendor's dispute fee ($15 Polar/Stripe, $20 Paddle, $25 Creem, $30 Dodo). Local payouts vs international SWIFT wires ($25 flat on Dodo, 1%–1.5% on Creem/Paddle) adjust automatically.
           </p>
         </div>
       </div>
 
       <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
         <h2>Platform Billing Notes ({pricingData.lastVerified})</h2>
-        <ul style="display: flex; flex-direction: column; gap: 10px; padding-left: 20px; margin: 0;">
+        <ul style="display: flex; flex-direction: column; gap: 12px; padding-left: 24px; margin: 0;">
           {Object.entries(pricingData.billingNotes).map(([key, note]) => (
             <li style="color: var(--text-secondary);">
-              <strong style="color: var(--text-primary); text-transform: capitalize;">{key}:</strong> {note}
+              <strong style="color: var(--text-primary);">{platformLabels[key] || key}:</strong> {note}
             </li>
           ))}
         </ul>

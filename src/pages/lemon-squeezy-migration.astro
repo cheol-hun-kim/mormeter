@@ -24,8 +24,9 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="section-pad">
-    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
       <MorCalculator
+        headingTag="h1"
         engineBadge="Engine 2 · Lemon Squeezy Migration"
         heading="Lemon Squeezy Shutdown (March 31, 2027) Migration Cost Calculator"
         subheading="Following Stripe's acquisition, Lemon Squeezy stopped accepting new signups and ends payment processing on March 31, 2027. Model how much you gain or lose on each replacement MoR."
@@ -35,7 +36,8 @@ const jsonLd = {
           averageOrderValueUsd: 39,
           internationalSharePct: 50,
           fxConversionSharePct: 25,
-          isRecurring: true
+          isRecurring: true,
+          useLemonSqueezyPromo: true
         }}
       />
 

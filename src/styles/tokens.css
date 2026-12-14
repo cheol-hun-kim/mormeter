@@ -13,14 +13,14 @@
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
-  /* 10% Brand Accent (Fintech Emerald - Primary CTA & Active States ONLY) */
-  --bg-accent: #047857;
-  --bg-accent-hover: #065F46;
+  /* 10% Brand Accent (Fintech Emerald - 7.68:1 contrast with #FFFFFF) */
+  --bg-accent: #065F46;
+  --bg-accent-hover: #064E3B;
 
   /* Semantic Typography */
   --text-primary: #080908;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-secondary: #334155;
+  --text-muted: #475569;
 
   /* Universal Surface-Luminance Law */
   --text-on-accent: #FFFFFF;
@@ -45,6 +45,8 @@
 
   --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --tooltip-divider: rgba(255, 255, 255, 0.16);
+  --tooltip-muted: #CBD5E1;
 }
 
 [data-theme='night'] {
@@ -58,8 +60,8 @@
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
 
-  --bg-accent: #047857;
-  --bg-accent-hover: #059669;
+  --bg-accent: #065F46;
+  --bg-accent-hover: #047857;
 
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
@@ -85,4 +87,6 @@
 
   --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --tooltip-divider: rgba(255, 255, 255, 0.16);
+  --tooltip-muted: #CBD5E1;
 }

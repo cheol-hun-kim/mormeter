@@ -3,11 +3,11 @@
   "currency": "USD",
   "lemonSqueezySunsetDate": "2027-03-31",
   "billingNotes": {
-    "paddle": "Full Merchant of Record (MoR). Flat 5.0% + $0.50 per transaction with $0 monthly fee and zero extra cross-border card surcharge. Global VAT/sales tax filing and compliance included.",
-    "polar": "Developer-first Merchant of Record with automatic volume tiers (Starter $0/mo at 5.0%+$0.50, Pro $20/mo at 3.8%+$0.40, Growth $100/mo at 3.6%+$0.35, Scale $400/mo at 3.4%+$0.30). Adds +1.5% on international non-US cards.",
-    "creem": "Full Merchant of Record tailored to AI apps and indie SaaS. Flat 3.9% + $0.40 with $0 monthly fee and zero international card surcharge on the standard tier.",
-    "dodo": "Global MoR starting at 4.0% + $0.40 base, plus +1.5% on international cards and +0.5% for recurring subscriptions/usage billing.",
-    "stripeManaged": "Stripe's native Merchant of Record service (replacing Lemon Squeezy). Combines 2.9% + $0.30 base processing with a 3.5% MoR compliance fee, plus standard Stripe +1.5% international card and +1.0% FX conversion fees.",
+    "paddle": "Full Merchant of Record (MoR). Flat 5.0% + $0.50 per transaction with $0 monthly fee and zero extra non-US card surcharge. Adds ~2% checkout FX spread on non-USD currency settlements and $20 non-refundable dispute fees. Global VAT/sales tax filing included.",
+    "polar": "Developer-first Merchant of Record with automatic volume tiers (Starter $0/mo at 5.0%+$0.50, Pro $20/mo at 3.8%+$0.40, Growth $100/mo at 3.6%+$0.35, Scale $400/mo at 3.4%+$0.30). Adds +1.5% on international non-US cards, $15 dispute fees, and Stripe Connect payout pass-through ($2/mo + 0.25% + $0.25 locally).",
+    "creem": "Full Merchant of Record tailored to AI apps and indie SaaS. Flat 3.9% + $0.40 with $0 monthly fee, zero international card surcharge, $25 dispute fees, and a 1% ($7 minimum) bank payout withdrawal fee on international wires.",
+    "dodo": "Global MoR starting at 4.0% + $0.40 base, plus +1.5% on international cards, +0.5% for recurring subscriptions, $30 dispute fees, $0 local payout over $1,000 ($5 under $1,000), and $25 flat for non-US USD SWIFT wires.",
+    "stripeManaged": "Stripe's native Merchant of Record service. Stacks 2.9% + $0.30 card base + 3.5% MoR compliance fee (6.4% domestic; 4.4% until Dec 2027 under Lemon Squeezy migration promo) + 0.7% Billing on recurring subscriptions + 1.5% international card and +1.0% FX spreads.",
     "stripeDiy": "Payment processor only (you remain Seller of Record). Stacks 2.9% + $0.30 base, +1.5% international card, +1.0% FX conversion, +0.7% Stripe Billing (subscriptions), +0.5% Stripe Tax, plus your own multi-jurisdiction tax filing CPA/software overhead."
   },
   "platforms": [
@@ -21,13 +21,13 @@
       "basePct": 0.05,
       "fixedPerTxUsd": 0.5,
       "intlCardSurchargePct": 0,
-      "fxSurchargePct": 0,
+      "fxSurchargePct": 0.02,
       "recurringAddPct": 0,
       "taxCalcPct": 0,
-      "disputeFeeUsd": 15,
+      "disputeFeeUsd": 20,
       "intlPayoutPct": 0.015,
       "intlPayoutMinUsd": 15,
-      "summary": "5.0% + $0.50 flat MoR · 0% intl card surcharge · Global VAT/tax remitted"
+      "summary": "5.0% + $0.50 flat MoR · 0% intl card fee · ~2% FX spread · $20 dispute"
     },
     {
       "id": "polar",
@@ -49,9 +49,12 @@
       "recurringAddPct": 0,
       "taxCalcPct": 0,
       "disputeFeeUsd": 15,
+      "localPayoutFixedMonthlyUsd": 2,
+      "localPayoutPct": 0.0025,
+      "localPayoutPerWithdrawalUsd": 0.25,
       "intlPayoutPct": 0.01,
       "intlPayoutMinUsd": 0,
-      "summary": "Auto-selects lowest tier (3.4%–5.0%) + +1.5% intl cards · Global MoR"
+      "summary": "Auto-selects lowest tier (3.4%–5.0%) + +1.5% intl cards · $15 dispute"
     },
     {
       "id": "creem",
@@ -66,10 +69,10 @@
       "fxSurchargePct": 0,
       "recurringAddPct": 0,
       "taxCalcPct": 0,
-      "disputeFeeUsd": 15,
+      "disputeFeeUsd": 25,
       "intlPayoutPct": 0.01,
       "intlPayoutMinUsd": 7,
-      "summary": "3.9% + $0.40 flat MoR · 0% intl card surcharge · Built for SaaS & AI"
+      "summary": "3.9% + $0.40 flat MoR · 0% intl card surcharge · $25 dispute"
     },
     {
       "id": "dodo",
@@ -85,9 +88,11 @@
       "recurringAddPct": 0.005,
       "taxCalcPct": 0,
       "disputeFeeUsd": 30,
-      "intlPayoutPct": 0.01,
+      "localPayoutUnder1kUsd": 5,
+      "intlPayoutPct": 0,
       "intlPayoutMinUsd": 0,
-      "summary": "4.0% + $0.40 base + +1.5% intl cards + +0.5% subscription billing"
+      "intlPayoutFlatUsd": 25,
+      "summary": "4.0% + $0.40 + +1.5% intl + +0.5% subscription · $25 SWIFT wire"
     },
     {
       "id": "stripeManaged",
@@ -97,15 +102,16 @@
       "partnerKey": "stripeManaged",
       "fixedMonthlyUsd": 0,
       "basePct": 0.064,
+      "lsPromoBasePct": 0.044,
       "fixedPerTxUsd": 0.3,
       "intlCardSurchargePct": 0.015,
       "fxSurchargePct": 0.01,
-      "recurringAddPct": 0,
+      "recurringAddPct": 0.007,
       "taxCalcPct": 0,
       "disputeFeeUsd": 15,
       "intlPayoutPct": 0,
       "intlPayoutMinUsd": 0,
-      "summary": "2.9% + $0.30 card + 3.5% MoR compliance fee + standard intl/FX markups"
+      "summary": "2.9% + $0.30 + 3.5% MoR (1.5% LS promo) + 0.7% Billing + intl/FX"
     },
     {
       "id": "stripeDiy",

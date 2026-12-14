@@ -112,3 +112,45 @@ test('Lemon Squeezy baseline calculates positive savings when migrating to Creem
   assert.equal(sanitized.averageOrderValueUsd, 1);
   assert.equal(sanitized.internationalSharePct, 100);
 });
+
+test('Clamps FX share to international card share and blocks payout fees on zero withdrawable balance', () => {
+  const sanitized = sanitizeMorInput({
+    internationalSharePct: 10,
+    fxConversionSharePct: 90
+  });
+  assert.equal(sanitized.fxConversionSharePct, 10);
+
+  const extreme = calculateMorCosts({
+    monthlyGrossUsd: 100,
+    averageOrderValueUsd: 1,
+    chargebackRatePct: 5,
+    payoutMode: 'international'
+  });
+  const creem = extreme.results.find((r) => r.id === 'creem');
+  assert.ok(creem);
+  assert.equal(creem.netTakeHomeMonthlyUsd, 0);
+  assert.ok(creem.fixedAndPayoutFeeUsd < 10);
+});
+
+test('Models Dodo $25 SWIFT flat wire and Stripe Managed 1.5% LS migration promo accurately', () => {
+  const dodoSwift = calculateMorCosts({
+    monthlyGrossUsd: 15000,
+    averageOrderValueUsd: 49,
+    internationalSharePct: 50,
+    fxConversionSharePct: 25,
+    payoutMode: 'international'
+  }).results.find((r) => r.id === 'dodo');
+  assert.ok(dodoSwift);
+  assert.equal(dodoSwift.fixedAndPayoutFeeUsd, 25);
+
+  const stripeRegular = calculateMorCosts({
+    monthlyGrossUsd: 20000,
+    useLemonSqueezyPromo: false
+  }).results.find((r) => r.id === 'stripeManaged');
+  const stripePromo = calculateMorCosts({
+    monthlyGrossUsd: 20000,
+    useLemonSqueezyPromo: true
+  }).results.find((r) => r.id === 'stripeManaged');
+  assert.ok(stripeRegular && stripePromo);
+  assert.equal(Math.round((stripeRegular.totalFeesMonthlyUsd - stripePromo.totalFeesMonthlyUsd) * 100) / 100, 400);
+});

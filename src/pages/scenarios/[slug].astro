@@ -44,12 +44,14 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="section-pad">
-    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
       <MorCalculator
+        headingTag="h1"
         engineBadge={sc.category}
         heading={sc.title}
         subheading={sc.whyPlatformWins}
-        initialPreset={preset}
+        showLemonSqueezyBanner={sc.slug.includes('lemon-squeezy')}
+        initialPreset={{ ...preset, useLemonSqueezyPromo: sc.slug.includes('lemon-squeezy') }}
       />
 
       <PriceAlertBar sourcePath={`/scenarios/${sc.slug}/`} />
@@ -57,7 +59,7 @@ const jsonLd = {
   </section>
 
   <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
-    <div class="container" style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
       <h2 class="section-title">Scenario FAQ</h2>
       <div class="grid-3">
         {sc.faqs.map((faq) => (

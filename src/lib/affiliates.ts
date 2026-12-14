@@ -9,13 +9,23 @@ export interface ResolvedPartner {
   commissionModel: string;
   ctaLabel: string;
   url: string;
+  isMonetized: boolean;
 }
+
+const VERIFIED_TRACKER_HOSTS = [
+  'partnerstack.com',
+  'grsm.io',
+  'dub.sh',
+  'tolt.io',
+  'getrewardful.com'
+];
 
 function isAllowedPartnerUrl(candidate: string, allowedHosts: string[]): boolean {
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol !== 'https:') return false;
-    return allowedHosts.some(
+    const pool = [...allowedHosts, ...VERIFIED_TRACKER_HOSTS];
+    return pool.some(
       (host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`)
     );
   } catch {
@@ -26,11 +36,18 @@ function isAllowedPartnerUrl(candidate: string, allowedHosts: string[]): boolean
 export function resolvePartner(key: PartnerKey): ResolvedPartner {
   const entry = affiliatesConfig.partners[key];
   const envName = entry.envVar;
-  const envVal =
+  const metaEnv =
+    typeof import.meta !== 'undefined' && (import.meta as { env?: Record<string, string> }).env
+      ? (import.meta as { env?: Record<string, string> }).env?.[envName]
+      : undefined;
+  const procEnv =
     typeof process !== 'undefined' && process.env ? process.env[envName] : undefined;
+  const envVal = metaEnv || procEnv;
 
-  const finalUrl =
-    envVal && isAllowedPartnerUrl(envVal, entry.allowedHosts) ? envVal : entry.url;
+  const hasValidEnvOverride = Boolean(envVal && isAllowedPartnerUrl(envVal, entry.allowedHosts));
+  const finalUrl = hasValidEnvOverride ? (envVal as string) : entry.url;
+  const parsedFinal = new URL(finalUrl);
+  const isMonetized = hasValidEnvOverride || parsedFinal.search.length > 1;
 
   return {
     key,
@@ -38,7 +55,8 @@ export function resolvePartner(key: PartnerKey): ResolvedPartner {
     badge: entry.badge,
     commissionModel: entry.commissionModel,
     ctaLabel: entry.ctaLabel,
-    url: finalUrl
+    url: finalUrl,
+    isMonetized
   };
 }
 

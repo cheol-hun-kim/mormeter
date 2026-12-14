@@ -83,6 +83,23 @@ const jsonLd = {
 >
   <section class="section-pad" style="border-bottom: 1px solid var(--border-subtle);">
     <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <h1 class="hero-title" style="max-width: 19ch;">
+        Stop losing margin to hidden international and tax fees.
+      </h1>
+
+      <p class="prose" style="font-size: 1.125rem;">
+        Headline 2.9% or 5% payment rates hide cross-border card markups, currency conversion spreads, subscription billing fees, and global VAT compliance costs. Model exact monthly net take-home in seconds.
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <a href="#mor-workbench" class="btn btn-primary">
+          Calculate Net Take-Home
+        </a>
+        <a href="/lemon-squeezy-migration/" class="btn btn-secondary">
+          Lemon Squeezy Migration Tool
+        </a>
+      </div>
+
       <div class="kpi-strip">
         <div class="kpi-cell">
           <span class="kpi-label">Platforms Modeled</span>
@@ -104,23 +121,6 @@ const jsonLd = {
           <span class="kpi-value num">{pricingData.lastVerified.slice(5)}</span>
           <span class="kpi-sub">{pricingData.lastVerified} schedule</span>
         </div>
-      </div>
-
-      <h1 class="hero-title" style="max-width: 19ch;">
-        Stop losing margin to hidden international and tax fees.
-      </h1>
-
-      <p class="prose" style="font-size: 1.125rem;">
-        Headline 2.9% or 5% payment rates hide cross-border card markups, currency conversion spreads, subscription billing fees, and global VAT compliance costs. Model exact monthly net take-home in seconds.
-      </p>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-        <a href="#mor-workbench" class="btn btn-primary">
-          Calculate Net Take-Home
-        </a>
-        <a href="/lemon-squeezy-migration/" class="btn btn-secondary">
-          Lemon Squeezy Migration Tool
-        </a>
       </div>
     </div>
   </section>
@@ -166,7 +166,8 @@ const jsonLd = {
             averageOrderValueUsd: 39,
             internationalSharePct: 50,
             fxConversionSharePct: 25,
-            isRecurring: true
+            isRecurring: true,
+            useLemonSqueezyPromo: true
           }}
         />
       </div>

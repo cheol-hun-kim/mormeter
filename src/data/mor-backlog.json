@@ -29,7 +29,7 @@
         },
         {
           "q": "Does Paddle charge extra for USD local ACH payouts?",
-          "a": "Local USD ACH or EUR SEPA payouts on Paddle carry $0 transfer fee; only SWIFT wire transfers incur the $15 / FX fee."
+          "a": "Local USD ACH or EUR SEPA payouts on Paddle carry $0 transfer fee; international SWIFT wire transfers incur the $15 minimum / 1.5% payout fee (whereas Dodo charges $25 flat for non-US USD SWIFT wires)."
         }
       ]
     },
@@ -83,15 +83,15 @@
         "payoutMode": "local"
       },
       "useCaseSummary": "$20,000/mo at $15 AOV (~1,333 renewals/mo, 0.45% disputes, 50% international).",
-      "whyPlatformWins": "High transaction volume magnifies $0.10 per-tx differences ($133/mo delta) and dispute penalties, rewarding Creem's $0.40 fixed fee and $15 dispute rate over Paddle and Dodo.",
+      "whyPlatformWins": "High transaction volume magnifies $0.10 per-tx differences ($133/mo delta) and dispute penalties, keeping Creem ahead of Paddle and Dodo on $15 subscriptions.",
       "faqs": [
         {
           "q": "Why does $0.40 vs $0.50 fixed fee matter so much at $15 AOV?",
           "a": "Across 1,333 monthly payments, even a $0.10 fixed-fee savings keeps $133/mo ($1,600/yr) in net profit."
         },
         {
-          "q": "How do 0.45% disputes impact Dodo vs Paddle or Creem?",
-          "a": "Six disputes per month cost $180/mo on Dodo ($30 each) versus $90/mo on $15-dispute platforms."
+          "q": "How do 0.45% disputes impact Dodo vs Creem or Polar?",
+          "a": "Six disputes per month cost $180/mo on Dodo ($30 each) and $150/mo on Creem ($25 each), versus $90/mo on $15-dispute platforms like Polar."
         },
         {
           "q": "Should consumer AI apps bundle 3-month passes?",

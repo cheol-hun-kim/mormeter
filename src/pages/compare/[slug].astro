@@ -44,13 +44,14 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="section-pad">
-    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
       <MorCalculator
+        headingTag="h1"
         engineBadge={pair.isLemonSqueezyMigration ? 'Lemon Squeezy Migration' : 'Platform Comparison'}
         heading={pair.title}
         subheading={pair.summary}
         showLemonSqueezyBanner={pair.isLemonSqueezyMigration}
-        initialPreset={preset}
+        initialPreset={{ ...preset, useLemonSqueezyPromo: pair.isLemonSqueezyMigration }}
         focusPlatformA={pair.platformAId as MorPlatformId}
         focusPlatformB={pair.platformBId as MorPlatformId}
       />
@@ -60,7 +61,7 @@ const jsonLd = {
   </section>
 
   <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
-    <div class="container" style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
       <h2 class="section-title">Frequently Asked Questions</h2>
       <div class="grid-3">
         {pair.faqs.map((faq) => (

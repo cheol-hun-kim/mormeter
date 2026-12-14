@@ -56,7 +56,7 @@
       "faqs": [
         {
           "q": "How much does Stripe Managed Payments actually charge in total fees?",
-          "a": "Stripe Managed Payments layers a 3.5% MoR fee onto standard 2.9% + $0.30 domestic processing (6.4% + $0.30 minimum), plus +1.5% international card and +1.0% currency conversion surcharges where applicable."
+          "a": "Stripe Managed Payments layers a 3.5% MoR fee onto standard 2.9% + $0.30 card processing (6.4% + $0.30 base, or 4.4% under the Lemon Squeezy migration promo), plus +0.7% Billing on recurring subscriptions, +1.5% international card, and +1.0% FX surcharges."
         },
         {
           "q": "Why use Paddle instead of Stripe Managed Payments?",
@@ -162,7 +162,7 @@
         },
         {
           "q": "What is the chargeback dispute fee on Dodo vs Paddle?",
-          "a": "Dodo charges $30 per dispute compared to Paddle's $15 per dispute fee."
+          "a": "Dodo charges $30 per dispute compared to Paddle's $20 per dispute fee."
         },
         {
           "q": "When is Dodo Payments cheaper than Paddle?",
@@ -234,7 +234,7 @@
         },
         {
           "q": "Which has lower chargeback penalties?",
-          "a": "Creem charges $15 per dispute versus $30 per dispute on Dodo Payments."
+          "a": "Creem charges $25 per dispute versus $30 per dispute on Dodo Payments."
         }
       ]
     },
@@ -268,7 +268,7 @@
         },
         {
           "q": "How does Paddle compare against Stripe Managed Payments for Lemon Squeezy alumni?",
-          "a": "Paddle's flat 5.0% + $0.50 beats Stripe Managed Payments' 6.4% + $0.30 domestic (and higher international) rate across virtually all SaaS price points."
+          "a": "With Stripe's temporary 1.5% MoR promo for Lemon Squeezy migrants (until Dec 2027), Stripe Managed runs near Paddle domestically (~5.1% + $0.30 incl. Billing), but once international (+1.5%) and FX (+1.0%) apply—or after the promo ends—Paddle stays cleaner."
         }
       ]
     },

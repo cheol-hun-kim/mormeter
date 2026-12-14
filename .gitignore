@@ -5,3 +5,5 @@ dist/
 .env.*
 !.env.example
 *.log
+reports/
+.last-promoted-count

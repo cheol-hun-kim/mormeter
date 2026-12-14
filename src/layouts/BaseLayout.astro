@@ -43,10 +43,12 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="MoRMeter" />
+    <meta property="og:image" content={`${siteBase}/og-image.png`} />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${siteBase}/og-image.png`} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -96,14 +98,14 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        min-height: 60px;
+        min-height: 64px;
         padding-block: 8px;
         flex-wrap: nowrap;
       }
 
       @media (min-width: 960px) {
         .header-inner {
-          min-height: 68px;
+          min-height: 64px;
           gap: 16px;
         }
       }
@@ -137,7 +139,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
       .nav-cluster {
         display: none;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
       }
 
       @media (min-width: 960px) {
@@ -172,8 +174,8 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        min-height: 40px;
+        gap: 8px;
+        min-height: 44px;
         padding: 8px 12px;
         border-radius: 8px;
         border: 1px solid var(--border-strong);
@@ -189,22 +191,12 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         background-color: var(--bg-tertiary);
       }
 
-      .mobile-nav-drawer {
-        display: block;
-      }
-
-      @media (min-width: 960px) {
-        .mobile-nav-drawer {
-          display: none;
-        }
-      }
-
       .mobile-menu-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        min-height: 40px;
+        gap: 8px;
+        min-height: 44px;
         padding: 8px 12px;
         border-radius: 8px;
         border: 1px solid var(--border-strong);
@@ -213,27 +205,33 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         font-size: 0.8125rem;
         font-weight: 600;
         cursor: pointer;
-        list-style: none;
         white-space: nowrap;
       }
 
-      .mobile-menu-btn::-webkit-details-marker {
-        display: none;
+      @media (min-width: 960px) {
+        .mobile-menu-btn {
+          display: none;
+        }
       }
 
       .mobile-nav-panel {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 100%;
+        display: none;
         background-color: var(--bg-secondary);
-        border-bottom: 1px solid var(--border-strong);
-        box-shadow: var(--shadow-card);
+        border-top: 1px solid var(--border-subtle);
         padding: 12px 16px;
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-        z-index: 45;
+      }
+
+      .mobile-nav-panel[data-open='true'] {
+        display: grid;
+      }
+
+      @media (min-width: 960px) {
+        .mobile-nav-panel,
+        .mobile-nav-panel[data-open='true'] {
+          display: none;
+        }
       }
 
       .mobile-nav-panel .nav-link {
@@ -244,7 +242,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
       .site-footer {
         border-top: 1px solid var(--border-subtle);
         background-color: var(--bg-secondary);
-        padding-block: 40px;
+        padding-block: 48px;
       }
 
       .footer-grid {
@@ -359,54 +357,60 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
             <span id="theme-toggle-label">Night Mode</span>
           </button>
 
-          <details class="mobile-nav-drawer">
-            <summary class="mobile-menu-btn" aria-label="Open navigation menu">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-              <span>Menu</span>
-            </summary>
-            <nav class="mobile-nav-panel" aria-label="Mobile Navigation">
-              <a
-                href="/mor-calculator/"
-                class:list={['nav-link', { 'is-active': activeNav === 'mor' }]}
-              >
-                MoR Calculator
-              </a>
-              <a
-                href="/lemon-squeezy-migration/"
-                class:list={['nav-link', { 'is-active': activeNav === 'migration' }]}
-              >
-                LS Migration
-              </a>
-              <a
-                href="/compare/paddle-vs-polar/"
-                class:list={['nav-link', { 'is-active': activeNav === 'compare' }]}
-              >
-                Comparisons
-              </a>
-              <a
-                href="/methodology/"
-                class:list={['nav-link', { 'is-active': activeNav === 'methodology' }]}
-              >
-                Methodology
-              </a>
-            </nav>
-          </details>
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <span>Menu</span>
+          </button>
         </div>
       </div>
+
+      <nav id="mobile-nav-panel" class="mobile-nav-panel" data-open="false" aria-label="Mobile Navigation">
+        <a
+          href="/mor-calculator/"
+          class:list={['nav-link', { 'is-active': activeNav === 'mor' }]}
+        >
+          MoR Calculator
+        </a>
+        <a
+          href="/lemon-squeezy-migration/"
+          class:list={['nav-link', { 'is-active': activeNav === 'migration' }]}
+        >
+          LS Migration
+        </a>
+        <a
+          href="/compare/paddle-vs-polar/"
+          class:list={['nav-link', { 'is-active': activeNav === 'compare' }]}
+        >
+          Comparisons
+        </a>
+        <a
+          href="/methodology/"
+          class:list={['nav-link', { 'is-active': activeNav === 'methodology' }]}
+        >
+          Methodology
+        </a>
+      </nav>
     </header>
 
     <main>
@@ -473,6 +477,16 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           });
         }
 
+        var menuBtn = document.getElementById('mobile-menu-toggle');
+        var menuPanel = document.getElementById('mobile-nav-panel');
+        if (menuBtn && menuPanel) {
+          menuBtn.addEventListener('click', function () {
+            var isOpen = menuPanel.getAttribute('data-open') === 'true';
+            menuPanel.setAttribute('data-open', isOpen ? 'false' : 'true');
+            menuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          });
+        }
+
         var toastTimer = null;
         window.showMorToast = function (msg) {
           var el = document.getElementById('mormeter-toast');
@@ -485,32 +499,53 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           }, 2600);
         };
 
+        function sendClickTelemetry(partnerName) {
+          if (!partnerName || !supabaseUrl || !supabaseAnon) return;
+          var headers = {
+            'Content-Type': 'application/json',
+            apikey: supabaseAnon,
+            Prefer: 'return=minimal'
+          };
+          if (supabaseAnon.indexOf('sb_') !== 0) {
+            headers.Authorization = 'Bearer ' + supabaseAnon;
+          }
+          try {
+            fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/affiliate_clicks', {
+              method: 'POST',
+              keepalive: true,
+              headers: headers,
+              body: JSON.stringify({
+                site: 'mormeter',
+                partner: partnerName,
+                page_path: window.location.pathname,
+                referrer: document.referrer || null
+              })
+            }).catch(function () {});
+          } catch (err) {}
+        }
+
+        try {
+          var refStr = String(document.referrer || '').toLowerCase();
+          var aiHosts = [
+            { host: 'chatgpt.com', tag: 'chatgpt' },
+            { host: 'perplexity.ai', tag: 'perplexity' },
+            { host: 'claude.ai', tag: 'claude' },
+            { host: 'gemini.google.com', tag: 'gemini' }
+          ];
+          var matchedAi = aiHosts.find(function (item) { return refStr.indexOf(item.host) !== -1; });
+          if (matchedAi && (!window.sessionStorage || !sessionStorage.getItem('mm-ai-ref'))) {
+            if (window.sessionStorage) sessionStorage.setItem('mm-ai-ref', matchedAi.tag);
+            sendClickTelemetry('ai_ref_' + matchedAi.tag);
+          }
+        } catch (e) {}
+
         document.addEventListener('click', function (e) {
           var target = e.target;
           if (!target || typeof target.closest !== 'function') return;
           var link = target.closest('[data-partner-click]');
           if (!link) return;
           var partner = link.getAttribute('data-partner-click');
-          if (!partner || !supabaseUrl || !supabaseAnon) return;
-          var headers = {
-            'Content-Type': 'application/json',
-            apikey: supabaseAnon
-          };
-          if (supabaseAnon.indexOf('sb_') !== 0) {
-            headers.Authorization = 'Bearer ' + supabaseAnon;
-          }
-          try {
-            fetch(supabaseUrl + '/rest/v1/affiliate_clicks', {
-              method: 'POST',
-              keepalive: true,
-              headers: headers,
-              body: JSON.stringify({
-                site: 'mormeter',
-                partner: partner,
-                page_path: window.location.pathname
-              })
-            }).catch(function () {});
-          } catch (err) {}
+          sendClickTelemetry(partner);
         });
       })();
     </script>

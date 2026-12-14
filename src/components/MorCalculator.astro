@@ -12,6 +12,7 @@ export interface Props {
   initialPreset?: Partial<MorWorkloadInput>;
   heading?: string;
   subheading?: string;
+  headingTag?: 'h1' | 'h2';
   showLemonSqueezyBanner?: boolean;
   engineBadge?: string;
   focusPlatformA?: MorPlatformId;
@@ -22,6 +23,7 @@ const {
   initialPreset = {},
   heading = 'Global SaaS Payment & Merchant of Record Fee Calculator',
   subheading = 'Measure real net take-home across Paddle, Polar.sh tiers, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.',
+  headingTag = 'h2',
   showLemonSqueezyBanner = false,
   engineBadge = 'Engine 1 · Global MoR TCO',
   focusPlatformA,
@@ -38,6 +40,7 @@ const mergedInput: Partial<MorWorkloadInput> = {
   includeDiyTaxOverhead: true,
   diyTaxOverheadMonthlyUsd: 250,
   payoutMode: 'local',
+  useLemonSqueezyPromo: showLemonSqueezyBanner,
   ...initialPreset
 };
 
@@ -57,14 +60,37 @@ const partners = {
 };
 
 const disclosureText = getDisclosureText();
-const instanceId = `mor-calc-${Math.random().toString(36).slice(2, 8)}`;
+const instanceId = `mor-calc-${focusPlatformA || 'all'}-${focusPlatformB || (showLemonSqueezyBanner ? 'ls' : 'main')}-${initialSummary.input.monthlyGrossUsd}`;
 
-const topMorPartners = initialSummary.results
+const orderedPartners = initialSummary.results
   .filter((r) => r.isMor && ['paddle', 'polar', 'creem', 'dodo'].includes(r.partnerKey))
-  .slice(0, 3)
   .map((r) => partners[r.partnerKey as PartnerKey]);
 
+const topMorPartners = orderedPartners.slice(0, 3);
 const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyUsd;
+
+const focusResA = focusPlatformA
+  ? initialSummary.results.find((r) => r.id === focusPlatformA)
+  : undefined;
+const focusResB = focusPlatformB
+  ? initialSummary.results.find((r) => r.id === focusPlatformB)
+  : undefined;
+const focusWinner =
+  focusResA && focusResB
+    ? focusResA.totalFeesMonthlyUsd <= focusResB.totalFeesMonthlyUsd
+      ? focusResA
+      : focusResB
+    : null;
+const focusLoser =
+  focusResA && focusResB && focusWinner
+    ? focusWinner.id === focusResA.id
+      ? focusResB
+      : focusResA
+    : null;
+const focusMonthlyDiff =
+  focusWinner && focusLoser
+    ? Math.max(0, focusLoser.totalFeesMonthlyUsd - focusWinner.totalFeesMonthlyUsd)
+    : 0;
 ---
 
 <section
@@ -74,6 +100,7 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
   data-ls-banner={showLemonSqueezyBanner ? '1' : '0'}
   data-focus-a={focusPlatformA || ''}
   data-focus-b={focusPlatformB || ''}
+  data-partners={JSON.stringify(partners)}
 >
   <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
@@ -85,13 +112,17 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         </span>
       )}
     </div>
-    <h2 class="section-title">{heading}</h2>
+    {headingTag === 'h1' ? (
+      <h1 class="hero-title">{heading}</h1>
+    ) : (
+      <h2 class="section-title">{heading}</h2>
+    )}
     <p class="prose">{subheading}</p>
   </div>
 
   <div class="split-38-62">
     <!-- Left 38%: Progressive Disclosure Controls -->
-    <div class="surface-card sticky-panel" style="display: flex; flex-direction: column; gap: 18px;">
+    <div class="surface-card sticky-panel" style="display: flex; flex-direction: column; gap: 16px;">
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <span class="field-label">Quick Revenue Presets</span>
         <div class="preset-grid-2">
@@ -242,35 +273,45 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
             />
           </div>
 
-          <div class="grid-2" style="gap: 12px;">
-            <div class="field-group">
-              <label class="field-hint" for={`${instanceId}-dispute`}>Dispute Rate (%)</label>
-              <input
-                id={`${instanceId}-dispute`}
-                type="number"
-                min="0"
-                max="5"
-                step="0.05"
-                value={initialSummary.input.chargebackRatePct}
-                class="input-control num"
-                data-field="chargebackRatePct"
-              />
-            </div>
-            <div class="field-group">
-              <label class="field-hint" for={`${instanceId}-payout`}>Bank Payout Method</label>
-              <select id={`${instanceId}-payout`} class="select-control" data-field="payoutMode">
-                <option value="local" selected={initialSummary.input.payoutMode === 'local'}>
-                  Local ACH / SEPA ($0)
-                </option>
-                <option
-                  value="international"
-                  selected={initialSummary.input.payoutMode === 'international'}
-                >
-                  Intl SWIFT / FX (1%–1.5%)
-                </option>
-              </select>
-            </div>
+          <div class="field-group">
+            <label class="field-hint" for={`${instanceId}-dispute`}>Dispute Rate (%)</label>
+            <input
+              id={`${instanceId}-dispute`}
+              type="number"
+              min="0"
+              max="5"
+              step="0.05"
+              value={initialSummary.input.chargebackRatePct}
+              class="input-control num"
+              data-field="chargebackRatePct"
+            />
           </div>
+
+          <div class="field-group">
+            <label class="field-hint" for={`${instanceId}-payout`}>Bank Payout Method</label>
+            <select id={`${instanceId}-payout`} class="select-control" data-field="payoutMode">
+              <option value="local" selected={initialSummary.input.payoutMode === 'local'}>
+                Local ACH / SEPA ($0 / Connect)
+              </option>
+              <option
+                value="international"
+                selected={initialSummary.input.payoutMode === 'international'}
+              >
+                Intl SWIFT Wire ($25 or 1%–1.5%)
+              </option>
+            </select>
+          </div>
+
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              checked={Boolean(initialSummary.input.useLemonSqueezyPromo)}
+              data-field="useLemonSqueezyPromo"
+            />
+            <span style="font-size: 0.875rem; font-weight: 600;">
+              Apply Stripe Managed LS Migration Promo (1.5% MoR fee)
+            </span>
+          </label>
 
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <label class="checkbox-row">
@@ -317,29 +358,39 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
     </div>
 
     <!-- Right 62%: Net Take-Home Verdict, Scaling Curve, Stacked Bars & Breakdown Table -->
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
       <!-- Verdict Banner -->
       <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
           <div>
             <span class="field-hint" style="text-transform: uppercase; letter-spacing: 0.04em;">
-              {showLemonSqueezyBanner ? 'Best Lemon Squeezy Alternative' : 'Lowest-Fee Full MoR'}
+              {focusWinner && focusLoser
+                ? `Head-to-Head · ${focusResA?.name} vs ${focusResB?.name}`
+                : showLemonSqueezyBanner
+                  ? 'Best Lemon Squeezy Alternative'
+                  : 'Lowest-Fee Full MoR'}
             </span>
-            <h3 style="font-size: 1.375rem; margin-top: 4px;" data-out="verdict-headline">
-              {initialSummary.bestMorWinner.name}: {formatUsd(initialSummary.bestMorWinner.netTakeHomeMonthlyUsd)}/mo net
+            <h3 class="num" style="font-size: 1.375rem; margin-top: 4px;" data-out="verdict-headline">
+              {focusWinner && focusLoser
+                ? `${focusWinner.name} saves ${formatUsd(focusMonthlyDiff)}/mo vs ${focusLoser.name}`
+                : `${initialSummary.bestMorWinner.name}: ${formatUsd(initialSummary.bestMorWinner.netTakeHomeMonthlyUsd)}/mo net`}
             </h3>
           </div>
           <span class="badge badge-save num" data-out="verdict-badge">
-            {showLemonSqueezyBanner
-              ? lsSavingsBest >= 0
-                ? `Save ${formatUsd(lsSavingsBest * 12)}/yr vs Lemon Squeezy`
-                : `Within ${formatUsd(Math.abs(lsSavingsBest))}/mo of Lemon Squeezy`
-              : `Save ${formatUsd(initialSummary.bestMorWinner.annualSavingsVsWorstUsd)}/yr vs highest`}
+            {focusWinner && focusLoser
+              ? `Save ${formatUsd(focusMonthlyDiff * 12)}/yr in fees`
+              : showLemonSqueezyBanner
+                ? lsSavingsBest >= 0
+                  ? `Save ${formatUsd(lsSavingsBest * 12)}/yr vs Lemon Squeezy`
+                  : `Within ${formatUsd(Math.abs(lsSavingsBest))}/mo of Lemon Squeezy`
+                : `Save ${formatUsd(initialSummary.bestMorWinner.annualSavingsVsWorstUsd)}/yr vs highest`}
           </span>
         </div>
 
-        <p data-out="verdict-detail" style="font-size: 0.875rem;">
-          Effective total fee drag: {formatPct(initialSummary.bestMorWinner.effectiveRatePct)} ({formatUsd(initialSummary.bestMorWinner.totalFeesMonthlyUsd)}/mo on {formatUsd(initialSummary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges {formatPct(initialSummary.lemonSqueezyBaseline.effectiveRatePct)} ({formatUsd(initialSummary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).
+        <p class="num" data-out="verdict-detail" style="font-size: 0.875rem;">
+          {focusResA && focusResB
+            ? `${focusResA.name}: ${formatUsd(focusResA.netTakeHomeMonthlyUsd)}/mo net (${formatPct(focusResA.effectiveRatePct)}) vs ${focusResB.name}: ${formatUsd(focusResB.netTakeHomeMonthlyUsd)}/mo net (${formatPct(focusResB.effectiveRatePct)}). Overall lowest full MoR: ${initialSummary.bestMorWinner.name} (${formatUsd(initialSummary.bestMorWinner.totalFeesMonthlyUsd)}/mo fees).`
+            : `Effective total fee drag: ${formatPct(initialSummary.bestMorWinner.effectiveRatePct)} (${formatUsd(initialSummary.bestMorWinner.totalFeesMonthlyUsd)}/mo on ${formatUsd(initialSummary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges ${formatPct(initialSummary.lemonSqueezyBaseline.effectiveRatePct)} (${formatUsd(initialSummary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).`}
         </p>
       </div>
 
@@ -347,14 +398,18 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;">
           <h3>Effective Fee Rate by Monthly Revenue ($1K–$200K)</h3>
-          <div class="chart-legend" aria-label="Scaling curve legend">
+          <div class="chart-legend" data-out="curve-legend" aria-label="Scaling curve legend">
             <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-1);"></span>Creem</span>
             <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-3);"></span>Polar.sh (Auto-Tier)</span>
             <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-5);"></span>Paddle</span>
             <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-2);"></span>Stripe DIY</span>
           </div>
         </div>
-        <div data-out="mrr-curve" style="width: 100%; min-height: 190px;"></div>
+        <div data-out="mrr-curve" style="width: 100%; min-height: 200px;">
+          <svg viewBox="0 0 580 188" width="100%" role="img" aria-label="MoR fee scaling curve placeholder" style="display: block; height: auto;">
+            <rect x="0" y="0" width="580" height="188" rx="8" fill="var(--bg-tertiary)" opacity="0.35" />
+          </svg>
+        </div>
       </div>
 
       <!-- Stacked Fee Breakdown Bars -->
@@ -368,19 +423,20 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
           </div>
         </div>
 
-        <div data-out="stacked-bars" style="display: flex; flex-direction: column; gap: 14px;">
+        <div data-out="stacked-bars" style="display: flex; flex-direction: column; gap: 16px;">
           {initialSummary.results.map((r) => {
             const totalW = Math.max(8, Math.round((r.totalFeesMonthlyUsd / maxChartMonthly) * 400));
             const baseW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.baseAndMorFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
             const intlW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.intlAndFxFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
             const otherW = Math.max(0, totalW - baseW - intlW);
+            const isFocus = r.id === focusPlatformA || r.id === focusPlatformB;
             return (
-              <div style="display: flex; flex-direction: column; gap: 6px;">
-                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 0.875rem;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem;">
                   <span style="font-weight: 600;">
-                    {r.name} ({r.recommendedTier} · {formatPct(r.effectiveRatePct)})
+                    {r.name} ({r.recommendedTier} · {formatPct(r.effectiveRatePct)}){isFocus ? ' · Compared' : ''}
                   </span>
-                  <span class="num" style="font-weight: 700;">
+                  <span class="num" style="font-weight: 700; white-space: nowrap;">
                     {formatUsd(r.totalFeesMonthlyUsd)}/mo fees
                   </span>
                 </div>
@@ -403,62 +459,74 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         </div>
       </div>
 
-      <!-- Detailed Fee Table -->
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Role / Plan</th>
-              <th class="right">Intl + FX</th>
-              <th class="right">Effective %</th>
-              <th class="right">Total Fees</th>
-              <th class="right">Net Take-Home</th>
-            </tr>
-          </thead>
-          <tbody data-out="results-tbody">
-            {initialSummary.results.map((r) => (
-              <tr>
-                <td>
-                  <strong>{r.name}</strong>
-                  <div class="field-hint">{r.summary}</div>
-                </td>
-                <td>
-                  <span>{r.role}</span>
-                  <div class="field-hint">{r.recommendedTier}</div>
-                </td>
-                <td class="right num">{formatUsd(r.intlAndFxFeeUsd)}</td>
-                <td class="right num">{formatPct(r.effectiveRatePct)}</td>
-                <td class="right num">{formatUsd(r.totalFeesMonthlyUsd)}</td>
-                <td class="right num">
-                  <strong>{formatUsd(r.netTakeHomeMonthlyUsd)}</strong>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <!-- Detailed Fee Table (Collapsible Disclosure to Keep Right Column Clean) -->
+      <details class="advanced-drawer">
+        <summary>
+          <span>View Full 6-Column Fee Breakdown Table</span>
+          <svg class="advanced-drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="advanced-drawer-body">
+          <div class="table-scroll-wrap">
+            <span class="table-scroll-hint">Swipe table horizontally &rarr;</span>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Role / Plan</th>
+                    <th class="right">Intl + FX</th>
+                    <th class="right">Effective %</th>
+                    <th class="right">Total Fees</th>
+                    <th class="right">Net Take-Home</th>
+                  </tr>
+                </thead>
+                <tbody data-out="results-tbody">
+                  {initialSummary.results.map((r) => (
+                    <tr>
+                      <td>
+                        <strong>{r.name}</strong>
+                      </td>
+                      <td>
+                        <span>{r.role}</span>
+                        <div class="field-hint">{r.recommendedTier}</div>
+                      </td>
+                      <td class="right num">{formatUsd(r.intlAndFxFeeUsd)}</td>
+                      <td class="right num">{formatPct(r.effectiveRatePct)}</td>
+                      <td class="right num">{formatUsd(r.totalFeesMonthlyUsd)}</td>
+                      <td class="right num">
+                        <strong>{formatUsd(r.netTakeHomeMonthlyUsd)}</strong>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </details>
 
-      <!-- Partner CTA Cards -->
+      <!-- Partner CTA Cards (Single Primary CTA on #1 Winner; Secondary on Runners-Up) -->
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <div class="grid-3">
-          {topMorPartners.map((partner) => (
+        <div class="grid-3" data-out="partner-cards">
+          {topMorPartners.map((partner, idx) => (
             <a
               href={partner.url}
               target="_blank"
-              rel="sponsored noopener noreferrer"
+              rel={partner.isMonetized ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
               class="surface-card"
               data-partner-click={partner.key}
-              style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;"
+              style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;"
             >
-              <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
                 <span class="badge badge-neutral" style="align-self: flex-start;">
-                  {partner.badge}
+                  {idx === 0 ? 'Lowest Fee · ' : ''}{partner.badge}
                 </span>
                 <h3>{partner.name}</h3>
                 <span class="field-hint">{partner.commissionModel}</span>
               </div>
-              <span class="btn btn-primary" style="width: 100%;">
+              <span class:list={['btn', idx === 0 ? 'btn-primary' : 'btn-secondary']} style="width: 100%;">
                 {partner.ctaLabel}
               </span>
             </a>
@@ -471,12 +539,29 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
 </section>
 
 <script>
-  import { calculateMorCosts, type MorWorkloadInput } from '../lib/calc-mor';
+  import {
+    calculateMorCosts,
+    type MorPlatformId,
+    type MorWorkloadInput
+  } from '../lib/calc-mor';
   import { formatUsd, formatPct, formatNumber } from '../lib/format';
+
+  interface PartnerMeta {
+    key: string;
+    name: string;
+    badge: string;
+    commissionModel: string;
+    ctaLabel: string;
+    url: string;
+    isMonetized: boolean;
+  }
 
   function initMorCalculator(root: HTMLElement) {
     const initialRaw = JSON.parse(root.dataset.initial || '{}') as MorWorkloadInput;
     const isLsBanner = root.dataset.lsBanner === '1';
+    const focusA = (root.dataset.focusA || '') as MorPlatformId | '';
+    const focusB = (root.dataset.focusB || '') as MorPlatformId | '';
+    const partnersMap = JSON.parse(root.dataset.partners || '{}') as Record<string, PartnerMeta>;
 
     const state: MorWorkloadInput = { ...initialRaw };
 
@@ -495,6 +580,8 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
     if (params.has('rec')) state.isRecurring = params.get('rec') !== '0';
     if (numParam('disp') !== null) state.chargebackRatePct = numParam('disp')!;
     if (params.has('cpa')) state.includeDiyTaxOverhead = params.get('cpa') !== '0';
+    if (numParam('cpaUsd') !== null) state.diyTaxOverheadMonthlyUsd = numParam('cpaUsd')!;
+    if (params.has('lsPromo')) state.useLemonSqueezyPromo = params.get('lsPromo') === '1';
     if (params.get('payout') === 'international' || params.get('payout') === 'local') {
       state.payoutMode = params.get('payout') as 'international' | 'local';
     }
@@ -507,6 +594,7 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
     const fxSlider = root.querySelector<HTMLInputElement>('[data-field="fxConversionSharePct"]');
     const disputeIn = root.querySelector<HTMLInputElement>('[data-field="chargebackRatePct"]');
     const payoutSel = root.querySelector<HTMLSelectElement>('[data-field="payoutMode"]');
+    const lsPromoCheck = root.querySelector<HTMLInputElement>('[data-field="useLemonSqueezyPromo"]');
     const taxCheck = root.querySelector<HTMLInputElement>('[data-field="includeDiyTaxOverhead"]');
     const taxBox = root.querySelector<HTMLElement>('[data-tax-box]');
     const cpaIn = root.querySelector<HTMLInputElement>('[data-field="diyTaxOverheadMonthlyUsd"]');
@@ -518,9 +606,11 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
     const headlineEl = root.querySelector<HTMLElement>('[data-out="verdict-headline"]');
     const badgeEl = root.querySelector<HTMLElement>('[data-out="verdict-badge"]');
     const detailEl = root.querySelector<HTMLElement>('[data-out="verdict-detail"]');
+    const curveLegendEl = root.querySelector<HTMLElement>('[data-out="curve-legend"]');
     const curveEl = root.querySelector<HTMLElement>('[data-out="mrr-curve"]');
     const stackedEl = root.querySelector<HTMLElement>('[data-out="stacked-bars"]');
     const tbodyEl = root.querySelector<HTMLElement>('[data-out="results-tbody"]');
+    const partnerCardsEl = root.querySelector<HTMLElement>('[data-out="partner-cards"]');
 
     function syncInputs() {
       if (grossIn) grossIn.value = String(state.monthlyGrossUsd);
@@ -528,9 +618,10 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       if (aovIn) aovIn.value = String(state.averageOrderValueUsd);
       if (aovSlider) aovSlider.value = String(Math.min(500, Math.round(state.averageOrderValueUsd)));
       if (intlSlider) intlSlider.value = String(state.internationalSharePct);
-      if (fxSlider) fxSlider.value = String(state.fxConversionSharePct);
+      if (fxSlider) fxSlider.value = String(Math.min(state.internationalSharePct, state.fxConversionSharePct));
       if (disputeIn) disputeIn.value = String(state.chargebackRatePct);
       if (payoutSel) payoutSel.value = state.payoutMode;
+      if (lsPromoCheck) lsPromoCheck.checked = Boolean(state.useLemonSqueezyPromo);
       if (taxCheck) taxCheck.checked = state.includeDiyTaxOverhead;
       if (taxBox) taxBox.style.display = state.includeDiyTaxOverhead ? 'flex' : 'none';
       if (cpaIn) cpaIn.value = String(state.diyTaxOverheadMonthlyUsd);
@@ -541,50 +632,74 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       });
     }
 
+    function pickCurveSeries(): MorPlatformId[] {
+      const base: MorPlatformId[] = ['creem', 'polar', 'paddle', 'stripeDiy'];
+      const chosen: MorPlatformId[] = [];
+      for (const id of [focusA, focusB]) {
+        if (id && !chosen.includes(id)) chosen.push(id);
+      }
+      for (const id of base) {
+        if (chosen.length >= 4) break;
+        if (!chosen.includes(id)) chosen.push(id);
+      }
+      return chosen;
+    }
+
     function renderCurve(summary: ReturnType<typeof calculateMorCosts>) {
       if (!curveEl) return;
       curveEl.replaceChildren();
       const svgNS = 'http://www.w3.org/2000/svg';
       const W = 580;
-      const H = 188;
-      const padL = 44;
-      const padR = 16;
+      const H = 196;
+      const padL = 48;
+      const padR = 18;
       const padT = 16;
-      const padB = 28;
+      const padB = 30;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const xStops = [1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 150000, 200000];
-      const maxX = 200000;
-      const seriesIds = ['creem', 'polar', 'paddle', 'stripeDiy'] as const;
-      const labelById: Record<string, string> = {
+      const xStops = [1000, 2500, 5000, 10000, 20000, 35000, 50000, 100000, 150000, 200000];
+      const seriesIds = pickCurveSeries();
+      const labelById: Record<MorPlatformId, string> = {
         creem: 'Creem',
         polar: 'Polar.sh',
         paddle: 'Paddle',
+        dodo: 'Dodo',
+        stripeManaged: 'Stripe Managed',
         stripeDiy: 'Stripe DIY'
       };
-      const colorById: Record<string, string> = {
-        creem: 'var(--chart-1)',
-        polar: 'var(--chart-3)',
-        paddle: 'var(--chart-5)',
-        stripeDiy: 'var(--chart-2)'
-      };
+      const palette = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-2)'];
+      const colorById: Record<string, string> = {};
+      seriesIds.forEach((id, i) => {
+        colorById[id] = palette[i] || 'var(--chart-4)';
+      });
 
-      const ptsById: Record<string, Array<{ x: number; y: number }>> = {
-        creem: [],
-        polar: [],
-        paddle: [],
-        stripeDiy: []
-      };
+      if (curveLegendEl) {
+        curveLegendEl.replaceChildren();
+        seriesIds.forEach((id) => {
+          const item = document.createElement('span');
+          item.className = 'chart-legend-item';
+          const sw = document.createElement('span');
+          sw.className = 'chart-swatch';
+          sw.style.background = colorById[id];
+          item.append(sw, document.createTextNode(id === 'polar' ? 'Polar.sh (Auto-Tier)' : labelById[id]));
+          curveLegendEl.appendChild(item);
+        });
+      }
+
+      const ptsById: Record<string, Array<{ idx: number; pct: number }>> = {};
+      for (const id of seriesIds) ptsById[id] = [];
+
       const stopMeta: Array<{
+        idx: number;
         mrr: number;
         items: Record<string, { pct: number; feesUsd: number; tier: string }>;
       }> = [];
 
       let minY = 100;
-      let maxY = 0;
+      let maxNonDiy = 0;
 
-      for (const mrr of xStops) {
+      xStops.forEach((mrr, idx) => {
         const s = calculateMorCosts({ ...state, monthlyGrossUsd: mrr });
         const items: Record<string, { pct: number; feesUsd: number; tier: string }> = {};
         for (const id of seriesIds) {
@@ -592,18 +707,21 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
           const pct = found ? found.effectiveRatePct : 0;
           const feesUsd = found ? found.totalFeesMonthlyUsd : 0;
           const tier = found ? found.recommendedTier : '';
-          ptsById[id].push({ x: mrr, y: pct });
+          ptsById[id].push({ idx, pct });
           items[id] = { pct, feesUsd, tier };
           if (pct < minY) minY = pct;
-          if (pct > maxY) maxY = pct;
+          if (id !== 'stripeDiy' && pct > maxNonDiy) maxNonDiy = pct;
         }
-        stopMeta.push({ mrr, items });
-      }
+        stopMeta.push({ idx, mrr, items });
+      });
 
       const yLow = Math.max(0, Math.floor(minY - 0.5));
-      const yHigh = Math.ceil(Math.max(yLow + 2, maxY + 0.5));
-      const toX = (mrr: number) => padL + (Math.min(maxX, mrr) / maxX) * plotW;
-      const toY = (pct: number) => padT + plotH - ((pct - yLow) / (yHigh - yLow)) * plotH;
+      const yHigh = Math.ceil(Math.max(yLow + 4, Math.min(12.5, maxNonDiy + 1.5)));
+      const toX = (idx: number) => padL + (idx / (xStops.length - 1)) * plotW;
+      const toY = (pct: number) => {
+        const clamped = Math.max(yLow, Math.min(yHigh, pct));
+        return padT + plotH - ((clamped - yLow) / (yHigh - yLow)) * plotH;
+      };
 
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -630,24 +748,37 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         lbl.setAttribute('y', (yPos + 4).toFixed(1));
         lbl.setAttribute('text-anchor', 'end');
         lbl.setAttribute('fill', 'var(--text-muted)');
-        lbl.setAttribute('font-size', '10');
+        lbl.setAttribute('font-size', '12');
         lbl.textContent = `${yVal.toFixed(1)}%`;
         svg.appendChild(lbl);
       }
 
-      for (const id of ['stripeDiy', 'paddle', 'polar', 'creem'] as const) {
+      for (const id of [...seriesIds].reverse()) {
         const path = document.createElementNS(svgNS, 'polyline');
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', colorById[id]);
         path.setAttribute('stroke-width', '2.5');
         path.setAttribute(
           'points',
-          ptsById[id].map((p) => `${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' ')
+          ptsById[id].map((p) => `${toX(p.idx).toFixed(1)},${toY(p.pct).toFixed(1)}`).join(' ')
         );
         svg.appendChild(path);
       }
 
-      const curX = toX(summary.input.monthlyGrossUsd);
+      // Compute proportional position of current MRR on categorical stops
+      const grossCur = summary.input.monthlyGrossUsd;
+      let curIdxPos = xStops.length - 1;
+      if (grossCur <= xStops[0]) curIdxPos = 0;
+      else {
+        for (let i = 1; i < xStops.length; i++) {
+          if (grossCur <= xStops[i]) {
+            const frac = (grossCur - xStops[i - 1]) / (xStops[i] - xStops[i - 1]);
+            curIdxPos = i - 1 + frac;
+            break;
+          }
+        }
+      }
+      const curX = toX(curIdxPos);
       const marker = document.createElementNS(svgNS, 'line');
       marker.setAttribute('x1', curX.toFixed(1));
       marker.setAttribute('x2', curX.toFixed(1));
@@ -660,7 +791,7 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
 
       const xLblData: Array<[number, string, string]> = [
         [padL, 'start', '$1K/mo'],
-        [padL + plotW / 2, 'middle', '$100K/mo'],
+        [toX(4), 'middle', '$20K/mo'],
         [W - padR, 'end', '$200K/mo']
       ];
       for (const [xPos, anchor, text] of xLblData) {
@@ -669,7 +800,7 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         t.setAttribute('y', String(H - 8));
         t.setAttribute('text-anchor', anchor);
         t.setAttribute('fill', 'var(--text-muted)');
-        t.setAttribute('font-size', '10');
+        t.setAttribute('font-size', '12');
         t.textContent = text;
         svg.appendChild(t);
       }
@@ -714,22 +845,12 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         if (!rect.width) return;
         const svgX = ((clientX - rect.left) / rect.width) * W;
         const clampedSvgX = Math.max(padL, Math.min(W - padR, svgX));
-        const targetMrr = ((clampedSvgX - padL) / plotW) * maxX;
-
-        let bestIdx = 0;
-        let bestDist = Infinity;
-        stopMeta.forEach((sm, idx) => {
-          const d = Math.abs(sm.mrr - targetMrr);
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = idx;
-          }
-        });
-
+        const ratio = (clampedSvgX - padL) / plotW;
+        const bestIdx = Math.max(0, Math.min(xStops.length - 1, Math.round(ratio * (xStops.length - 1))));
         const meta = stopMeta[bestIdx];
         if (!meta) return;
 
-        const xSvg = toX(meta.mrr);
+        const xSvg = toX(bestIdx);
         hoverLine.setAttribute('x1', xSvg.toFixed(1));
         hoverLine.setAttribute('x2', xSvg.toFixed(1));
         hoverLine.style.display = 'block';
@@ -778,31 +899,98 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       curveEl.appendChild(stage);
     }
 
+    function renderPartnerCards(summary: ReturnType<typeof calculateMorCosts>) {
+      if (!partnerCardsEl) return;
+      const topPartners = summary.results
+        .filter((r) => r.isMor && partnersMap[r.partnerKey])
+        .slice(0, 3)
+        .map((r) => partnersMap[r.partnerKey]);
+
+      partnerCardsEl.replaceChildren();
+      topPartners.forEach((partner, idx) => {
+        const a = document.createElement('a');
+        a.href = partner.url;
+        a.target = '_blank';
+        a.rel = partner.isMonetized ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+        a.className = 'surface-card';
+        a.setAttribute('data-partner-click', partner.key);
+        a.style.display = 'flex';
+        a.style.flexDirection = 'column';
+        a.style.justifyContent = 'space-between';
+        a.style.gap = '16px';
+
+        const top = document.createElement('div');
+        top.style.display = 'flex';
+        top.style.flexDirection = 'column';
+        top.style.gap = '8px';
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-neutral';
+        badge.style.alignSelf = 'flex-start';
+        badge.textContent = `${idx === 0 ? 'Lowest Fee · ' : ''}${partner.badge}`;
+
+        const h3 = document.createElement('h3');
+        h3.textContent = partner.name;
+
+        const hint = document.createElement('span');
+        hint.className = 'field-hint';
+        hint.textContent = partner.commissionModel;
+
+        top.append(badge, h3, hint);
+
+        const cta = document.createElement('span');
+        cta.className = `btn ${idx === 0 ? 'btn-primary' : 'btn-secondary'}`;
+        cta.style.width = '100%';
+        cta.textContent = partner.ctaLabel;
+
+        a.append(top, cta);
+        partnerCardsEl.appendChild(a);
+      });
+    }
+
     function render() {
       const summary = calculateMorCosts(state);
       const bestMor = summary.bestMorWinner;
       const lsDelta = bestMor.savingsVsLemonSqueezyMonthlyUsd;
+      const resA = focusA ? summary.results.find((r) => r.id === focusA) : undefined;
+      const resB = focusB ? summary.results.find((r) => r.id === focusB) : undefined;
 
       if (txHintEl) txHintEl.textContent = `${formatNumber(summary.transactionsPerMonth)} tx/mo`;
       if (aovHintEl) aovHintEl.textContent = formatUsd(summary.input.averageOrderValueUsd);
       if (intlLabelEl) intlLabelEl.textContent = `${summary.input.internationalSharePct}%`;
       if (fxLabelEl) fxLabelEl.textContent = `${summary.input.fxConversionSharePct}%`;
 
-      if (headlineEl) {
-        headlineEl.textContent = `${bestMor.name}: ${formatUsd(bestMor.netTakeHomeMonthlyUsd)}/mo net`;
-      }
-      if (badgeEl) {
-        badgeEl.textContent = isLsBanner
-          ? lsDelta >= 0
-            ? `Save ${formatUsd(lsDelta * 12)}/yr vs Lemon Squeezy`
-            : `Within ${formatUsd(Math.abs(lsDelta))}/mo of Lemon Squeezy`
-          : `Save ${formatUsd(bestMor.annualSavingsVsWorstUsd)}/yr vs highest`;
-      }
-      if (detailEl) {
-        detailEl.textContent = `Effective total fee drag: ${formatPct(bestMor.effectiveRatePct)} (${formatUsd(bestMor.totalFeesMonthlyUsd)}/mo on ${formatUsd(summary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges ${formatPct(summary.lemonSqueezyBaseline.effectiveRatePct)} (${formatUsd(summary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).`;
+      if (resA && resB) {
+        const headWinner = resA.totalFeesMonthlyUsd <= resB.totalFeesMonthlyUsd ? resA : resB;
+        const headLoser = headWinner.id === resA.id ? resB : resA;
+        const diff = Math.max(0, headLoser.totalFeesMonthlyUsd - headWinner.totalFeesMonthlyUsd);
+        if (headlineEl) {
+          headlineEl.textContent = `${headWinner.name} saves ${formatUsd(diff)}/mo vs ${headLoser.name}`;
+        }
+        if (badgeEl) {
+          badgeEl.textContent = `Save ${formatUsd(diff * 12)}/yr in fees`;
+        }
+        if (detailEl) {
+          detailEl.textContent = `${resA.name}: ${formatUsd(resA.netTakeHomeMonthlyUsd)}/mo net (${formatPct(resA.effectiveRatePct)}) vs ${resB.name}: ${formatUsd(resB.netTakeHomeMonthlyUsd)}/mo net (${formatPct(resB.effectiveRatePct)}). Overall lowest full MoR: ${bestMor.name} (${formatUsd(bestMor.totalFeesMonthlyUsd)}/mo fees).`;
+        }
+      } else {
+        if (headlineEl) {
+          headlineEl.textContent = `${bestMor.name}: ${formatUsd(bestMor.netTakeHomeMonthlyUsd)}/mo net`;
+        }
+        if (badgeEl) {
+          badgeEl.textContent = isLsBanner
+            ? lsDelta >= 0
+              ? `Save ${formatUsd(lsDelta * 12)}/yr vs Lemon Squeezy`
+              : `Within ${formatUsd(Math.abs(lsDelta))}/mo of Lemon Squeezy`
+            : `Save ${formatUsd(bestMor.annualSavingsVsWorstUsd)}/yr vs highest`;
+        }
+        if (detailEl) {
+          detailEl.textContent = `Effective total fee drag: ${formatPct(bestMor.effectiveRatePct)} (${formatUsd(bestMor.totalFeesMonthlyUsd)}/mo on ${formatUsd(summary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges ${formatPct(summary.lemonSqueezyBaseline.effectiveRatePct)} (${formatUsd(summary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).`;
+        }
       }
 
       renderCurve(summary);
+      renderPartnerCards(summary);
 
       if (stackedEl) {
         stackedEl.replaceChildren();
@@ -813,21 +1001,23 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
           const wrap = document.createElement('div');
           wrap.style.display = 'flex';
           wrap.style.flexDirection = 'column';
-          wrap.style.gap = '6px';
+          wrap.style.gap = '8px';
 
           const top = document.createElement('div');
           top.style.display = 'flex';
           top.style.justifyContent = 'space-between';
-          top.style.gap = '8px';
+          top.style.gap = '12px';
           top.style.fontSize = '0.875rem';
 
+          const isFocus = r.id === focusA || r.id === focusB;
           const nameSpan = document.createElement('span');
           nameSpan.style.fontWeight = '600';
-          nameSpan.textContent = `${r.name} (${r.recommendedTier} · ${formatPct(r.effectiveRatePct)})`;
+          nameSpan.textContent = `${r.name} (${r.recommendedTier} · ${formatPct(r.effectiveRatePct)})${isFocus ? ' · Compared' : ''}`;
 
           const valSpan = document.createElement('span');
           valSpan.className = 'num';
           valSpan.style.fontWeight = '700';
+          valSpan.style.whiteSpace = 'nowrap';
           valSpan.textContent = `${formatUsd(r.totalFeesMonthlyUsd)}/mo fees`;
 
           top.append(nameSpan, valSpan);
@@ -886,10 +1076,7 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
           const tdName = document.createElement('td');
           const strongName = document.createElement('strong');
           strongName.textContent = r.name;
-          const sub = document.createElement('div');
-          sub.className = 'field-hint';
-          sub.textContent = r.summary;
-          tdName.append(strongName, sub);
+          tdName.appendChild(strongName);
 
           const tdRole = document.createElement('td');
           const roleSpan = document.createElement('span');
@@ -975,11 +1162,17 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
 
     intlSlider?.addEventListener('input', () => {
       state.internationalSharePct = Number(intlSlider.value) || 0;
+      if (state.fxConversionSharePct > state.internationalSharePct) {
+        state.fxConversionSharePct = state.internationalSharePct;
+        if (fxSlider) fxSlider.value = String(state.fxConversionSharePct);
+      }
       render();
     });
 
     fxSlider?.addEventListener('input', () => {
-      state.fxConversionSharePct = Number(fxSlider.value) || 0;
+      const val = Number(fxSlider.value) || 0;
+      state.fxConversionSharePct = Math.min(state.internationalSharePct, val);
+      fxSlider.value = String(state.fxConversionSharePct);
       render();
     });
 
@@ -990,6 +1183,11 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
 
     payoutSel?.addEventListener('change', () => {
       state.payoutMode = payoutSel.value === 'international' ? 'international' : 'local';
+      render();
+    });
+
+    lsPromoCheck?.addEventListener('change', () => {
+      state.useLemonSqueezyPromo = lsPromoCheck.checked;
       render();
     });
 
@@ -1013,17 +1211,21 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       sp.set('rec', state.isRecurring ? '1' : '0');
       sp.set('disp', String(state.chargebackRatePct));
       sp.set('cpa', state.includeDiyTaxOverhead ? '1' : '0');
+      sp.set('cpaUsd', String(state.diyTaxOverheadMonthlyUsd));
+      sp.set('lsPromo', state.useLemonSqueezyPromo ? '1' : '0');
       sp.set('payout', state.payoutMode);
       const url = `${window.location.origin}${window.location.pathname}?${sp.toString()}`;
       navigator.clipboard?.writeText(url).then(() => {
         (window as unknown as { showMorToast?: (m: string) => void }).showMorToast?.('Copied share link.');
-      }).catch(() => {});
+      }).catch(() => {
+        (window as unknown as { showMorToast?: (m: string) => void }).showMorToast?.('Clipboard unavailable—copy URL from browser bar.');
+      });
     });
 
     root.querySelector<HTMLButtonElement>('[data-action="export-csv"]')?.addEventListener('click', () => {
       const summary = calculateMorCosts(state);
       const rows = [
-        ['Platform', 'Role', 'Plan', 'BaseAndMorUsd', 'IntlAndFxUsd', 'TotalFeesUsd', 'EffectivePct', 'NetTakeHomeUsd'].join(','),
+        ['Platform', 'Role', 'Plan', 'BaseAndMorUsd', 'IntlAndFxUsd', 'BillingAndTaxUsd', 'DisputeUsd', 'FixedAndPayoutUsd', 'TotalFeesUsd', 'EffectivePct', 'NetTakeHomeUsd'].join(','),
         ...summary.results.map((r) =>
           [
             `"${r.name}"`,
@@ -1031,6 +1233,9 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
             `"${r.recommendedTier}"`,
             r.baseAndMorFeeUsd.toFixed(2),
             r.intlAndFxFeeUsd.toFixed(2),
+            r.billingAndTaxFeeUsd.toFixed(2),
+            r.disputeFeeUsd.toFixed(2),
+            r.fixedAndPayoutFeeUsd.toFixed(2),
             r.totalFeesMonthlyUsd.toFixed(2),
             r.effectiveRatePct.toFixed(2),
             r.netTakeHomeMonthlyUsd.toFixed(2)

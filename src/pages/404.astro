@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found — MoRMeter"
+  description="The requested Merchant of Record calculator or comparison page could not be found."
+  canonicalPath="/404/"
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <span class="badge badge-neutral" style="align-self: flex-start;">404</span>
+      <h1 class="hero-title">Page not found</h1>
+      <p class="prose">
+        The MoR fee calculator or comparison route you requested has moved or does not exist. Jump back into the live fee calculators below.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="/mor-calculator/" class="btn btn-primary">Open MoR Calculator</a>
+        <a href="/lemon-squeezy-migration/" class="btn btn-secondary">Lemon Squeezy Migration</a>
+        <a href="/compare/paddle-vs-polar/" class="btn btn-secondary">Compare Platforms</a>
+        <a href="/" class="btn btn-ghost">Return Home</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

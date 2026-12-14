@@ -5,6 +5,11 @@ import PriceAlertBar from '../components/PriceAlertBar.astro';
 import comparisonsData from '../data/mor-comparisons.json';
 import scenariosData from '../data/mor-scenarios.json';
 
+const featuredScenarios = scenariosData.scenarios.slice(0, 6);
+const archivedScenarios = scenariosData.scenarios.slice(6);
+const featuredPairs = comparisonsData.pairs.slice(0, 6);
+const archivedPairs = comparisonsData.pairs.slice(6);
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -23,8 +28,8 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="section-pad">
-    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
-      <MorCalculator />
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <MorCalculator headingTag="h1" />
       <PriceAlertBar sourcePath="/mor-calculator/" />
     </div>
   </section>
@@ -36,7 +41,7 @@ const jsonLd = {
         <p>Inspect how ticket price, non-US buyer ratio, and disputes shift MoR winners.</p>
       </div>
       <div class="grid-3">
-        {scenariosData.scenarios.map((sc) => (
+        {featuredScenarios.map((sc) => (
           <a href={`/scenarios/${sc.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <span class="badge badge-neutral" style="align-self: flex-start;">{sc.category}</span>
@@ -47,6 +52,30 @@ const jsonLd = {
           </a>
         ))}
       </div>
+      {archivedScenarios.length > 0 && (
+        <details class="advanced-drawer">
+          <summary>
+            <span>Browse remaining {archivedScenarios.length} SaaS scenarios</span>
+            <svg class="advanced-drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="advanced-drawer-body">
+            <div class="grid-3">
+              {archivedScenarios.map((sc) => (
+                <a href={`/scenarios/${sc.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <span class="badge badge-neutral" style="align-self: flex-start;">{sc.category}</span>
+                    <h3>{sc.title}</h3>
+                    <p style="font-size: 0.875rem;">{sc.useCaseSummary}</p>
+                  </div>
+                  <span class="field-hint num">${sc.preset.monthlyGrossUsd.toLocaleString()}/mo</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   </section>
 
@@ -57,9 +86,9 @@ const jsonLd = {
         <p>Direct 1-to-1 breakdowns verified against December 2026 fee tables.</p>
       </div>
       <div class="grid-2">
-        {comparisonsData.pairs.map((c) => (
-          <a href={`/compare/${c.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
-            <div style="display: flex; flex-direction: column; gap: 6px;">
+        {featuredPairs.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
               <h3>{c.title}</h3>
               <p style="font-size: 0.875rem;">{c.summary}</p>
             </div>
@@ -67,6 +96,29 @@ const jsonLd = {
           </a>
         ))}
       </div>
+      {archivedPairs.length > 0 && (
+        <details class="advanced-drawer">
+          <summary>
+            <span>Browse remaining {archivedPairs.length} platform comparisons</span>
+            <svg class="advanced-drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="advanced-drawer-body">
+            <div class="grid-2">
+              {archivedPairs.map((c) => (
+                <a href={`/compare/${c.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <h3>{c.title}</h3>
+                    <p style="font-size: 0.875rem;">{c.summary}</p>
+                  </div>
+                  <span class="field-hint">Open Comparison Calculator</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   </section>
 </BaseLayout>
