@@ -45,7 +45,7 @@ async function walkFiles(dir, exts) {
 }
 
 async function runGate1() {
-  const res = spawnSync(process.execPath, ['--test', 'tests/calc-mor.test.mjs', 'tests/integrity-audit.test.mjs'], {
+  const res = spawnSync(process.execPath, ['--test', 'tests/calc-mor.test.mjs', 'tests/integrity-audit.test.mjs', 'tests/weekly-growth.test.mjs'], {
     cwd: ROOT_DIR,
     encoding: 'utf8'
   });

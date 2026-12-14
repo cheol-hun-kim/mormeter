@@ -33,3 +33,13 @@ test('Self-audit warns when manual MoR pricing schedule exceeds 45 days', async 
   assert.equal(result.ok, true);
   assert.ok(result.warnings.length > 0);
 });
+
+test('Self-audit catches affiliate partner key missing from supabase/schema.sql RLS allowlist', async () => {
+  const result = await runDataIntegrityAudit({
+    rootDir: ROOT_DIR,
+    scanSrcDir: false,
+    schemaSql: "create policy p on public.affiliate_clicks with check (partner in ('paddle')); create table public.email_subscribers ();"
+  });
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((e) => e.includes('RLS allowlist')));
+});

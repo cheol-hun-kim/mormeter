@@ -90,14 +90,20 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         btn.disabled = true;
         btn.textContent = 'Saving...';
 
+        var reqHeaders = {
+          'Content-Type': 'application/json',
+          apikey: supabaseAnon,
+          Prefer: 'return=minimal'
+        };
+        if (supabaseAnon.indexOf('sb_') !== 0) {
+          reqHeaders.Authorization = 'Bearer ' + supabaseAnon;
+        }
+
         fetch(supabaseUrl + '/rest/v1/email_subscribers', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: supabaseAnon,
-            Prefer: 'return=minimal'
-          },
+          headers: reqHeaders,
           body: JSON.stringify({
+            site: 'mormeter',
             email: email,
             source_path: (root && root.getAttribute('data-source-path')) || '/'
           })

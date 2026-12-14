@@ -492,15 +492,20 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           if (!link) return;
           var partner = link.getAttribute('data-partner-click');
           if (!partner || !supabaseUrl || !supabaseAnon) return;
+          var headers = {
+            'Content-Type': 'application/json',
+            apikey: supabaseAnon
+          };
+          if (supabaseAnon.indexOf('sb_') !== 0) {
+            headers.Authorization = 'Bearer ' + supabaseAnon;
+          }
           try {
             fetch(supabaseUrl + '/rest/v1/affiliate_clicks', {
               method: 'POST',
               keepalive: true,
-              headers: {
-                'Content-Type': 'application/json',
-                apikey: supabaseAnon
-              },
+              headers: headers,
               body: JSON.stringify({
+                site: 'mormeter',
                 partner: partner,
                 page_path: window.location.pathname
               })

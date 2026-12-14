@@ -1,0 +1,334 @@
+{
+  "scenarios": [
+    {
+      "slug": "bootstrapped-saas-5k-mrr-first-mor",
+      "category": "Bootstrapped $5K MRR",
+      "title": "$5K MRR Bootstrapped SaaS: Polar Pro vs Creem vs Paddle",
+      "metaDescription": "Compare net take-home at $5,000/mo across Polar Pro ($20/mo), Creem (3.9% + $0.40), and Paddle (5.0% + $0.50) with 40% international buyers.",
+      "preset": {
+        "monthlyGrossUsd": 5000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$5,000/mo recurring SaaS ($29 AOV, ~172 tx/mo, 40% non-US cards).",
+      "whyPlatformWins": "Creem (3.9% + $0.40 flat, zero foreign card markup) and Polar Pro ($20/mo + 3.8% + $0.40) keep monthly fees noticeably lower than Paddle's 5.0% + $0.50.",
+      "faqs": [
+        {
+          "q": "At $5K MRR, is Polar Pro cheaper than Polar Starter?",
+          "a": "Yes—at $5,000 gross and $29 AOV, Polar Pro saves ~$57 in variable percentage/per-tx fees against a $20 fixed fee, yielding net savings."
+        },
+        {
+          "q": "Should a $5K founder pick Stripe DIY instead of an MoR?",
+          "a": "Not if you account for $250+/mo in external VAT registration and tax-filing software, which puts Stripe DIY total cost well above MoR options at $5K MRR."
+        },
+        {
+          "q": "What if 100% of customers pay with US domestic cards?",
+          "a": "At 0% international cards, Polar Pro beats Creem slightly because Polar's 3.8% + $0.40 rate undercuts Creem once gross passes ~$20,000, while sitting nearly neck-and-neck at $5,000."
+        }
+      ]
+    },
+    {
+      "slug": "us-domestic-saas-stripe-vs-polar",
+      "category": "US Domestic Focus",
+      "title": "85% US Buyers ($30K MRR): Stripe DIY vs Polar Growth vs Paddle",
+      "metaDescription": "Model net margin when 85% of SaaS buyers sit inside the United States across Stripe DIY + Tax, Polar Growth, and Paddle.",
+      "preset": {
+        "monthlyGrossUsd": 30000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 15,
+        "fxConversionSharePct": 5,
+        "isRecurring": true,
+        "chargebackRatePct": 0.15,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$30,000/mo revenue with 85% US domestic cards and minimal currency conversion.",
+      "whyPlatformWins": "With mostly domestic US buyers, Polar Growth ($100/mo + 3.6% + $0.35) and Creem stay tightly matched, while Stripe DIY narrows the gap when tax filing overhead stays modest.",
+      "faqs": [
+        {
+          "q": "Why does Polar gain ground on domestic US traffic?",
+          "a": "Polar's +1.5% international surcharge only touches non-US cards, so 85% US traffic avoids most of that cross-border fee."
+        },
+        {
+          "q": "Does Stripe DIY beat Paddle at $30K US-heavy MRR?",
+          "a": "Yes—at 15% international share and $250/mo tax filing overhead, Stripe DIY saves several hundred dollars monthly compared to Paddle's 5.0% flat rate."
+        },
+        {
+          "q": "When should US-only founders switch to an MoR anyway?",
+          "a": "Once economic nexus thresholds trigger across 10+ US states, outsourcing sales-tax filing to an MoR eliminates audit overhead."
+        }
+      ]
+    },
+    {
+      "slug": "koreans-apac-saas-usd-swift-payout",
+      "category": "APAC / Non-US Payout",
+      "title": "APAC / Korean SaaS Exporting Worldwide: Swift & FX Payout Fee Impact",
+      "metaDescription": "Compare international SWIFT bank withdrawal fees (1%-1.5%) alongside card processing fees for non-US founders selling in USD.",
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 65,
+        "fxConversionSharePct": 40,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "international"
+      },
+      "useCaseSummary": "$15,000/mo global SaaS paying out via international SWIFT / FX withdrawal (65% non-US buyers).",
+      "whyPlatformWins": "With 65% international buyers and overseas payouts, avoiding the +1.5% foreign card markup saves more than bank transfer spreads, keeping Creem ahead of Polar and Paddle.",
+      "faqs": [
+        {
+          "q": "How can non-US founders avoid 1%-1.5% SWIFT payout fees?",
+          "a": "Receive USD payouts via local US virtual ACH accounts (such as Wise or Mercury) before converting domestically."
+        },
+        {
+          "q": "Why are Korean SaaS exports hit hard by Stripe Managed Payments?",
+          "a": "Stacking Stripe's 3.5% MoR fee, +1.5% non-US card surcharge, and +1.0% FX spread leaves effective rates near ~8%+ on global revenue."
+        },
+        {
+          "q": "Does Paddle charge extra for USD local ACH payouts?",
+          "a": "Local USD ACH or EUR SEPA payouts on Paddle carry $0 transfer fee; only SWIFT wire transfers incur the $15 / FX fee."
+        }
+      ]
+    },
+    {
+      "slug": "annual-billing-vs-monthly-mor-savings",
+      "category": "Annual Cashflow Optimization",
+      "title": "Switching $19/mo Users to $190/yr Annual Plans: Fixed-Fee Impact",
+      "metaDescription": "See how lifting Average Order Value from $19/mo to $190/yr slashes fixed per-transaction MoR fees immediately.",
+      "preset": {
+        "monthlyGrossUsd": 25000,
+        "averageOrderValueUsd": 190,
+        "internationalSharePct": 45,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.15,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$25,000/mo revenue collected as $190 annual plans (~132 tx/mo, 45% non-US).",
+      "whyPlatformWins": "At $190 per transaction, fixed $0.30–$0.50 per-tx fees drop below 0.27% of revenue, letting flat percentage differences drive net margin.",
+      "faqs": [
+        {
+          "q": "How much does $190 annual billing save over $19 monthly renewals?",
+          "a": "Reducing 1,316 monthly charges down to 132 charges cuts fixed transaction fees by ~$470–$590 per month immediately."
+        },
+        {
+          "q": "Does annual billing reduce involuntary churn too?",
+          "a": "Yes—fewer card expiry retries lower failed renewals and boost cashflow predictability."
+        },
+        {
+          "q": "Which MoR wins on $190 tickets with 45% international buyers?",
+          "a": "Creem (3.9%) stays lowest when international share sits near 45%, followed closely by Polar Pro/Growth."
+        }
+      ]
+    },
+    {
+      "slug": "consumer-ai-low-ticket-15-dollar",
+      "category": "Consumer AI Subscriptions",
+      "title": "$15/mo Consumer AI App ($20K MRR): Fixed Fee & Dispute Reality",
+      "metaDescription": "Compare payment fee drag on a $15/mo consumer AI app experiencing 0.45% disputes and 50% international traffic.",
+      "preset": {
+        "monthlyGrossUsd": 20000,
+        "averageOrderValueUsd": 15,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 30,
+        "isRecurring": true,
+        "chargebackRatePct": 0.45,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$20,000/mo at $15 AOV (~1,333 renewals/mo, 0.45% disputes, 50% international).",
+      "whyPlatformWins": "High transaction volume magnifies $0.10 per-tx differences ($133/mo delta) and dispute penalties, rewarding Creem's $0.40 fixed fee and $15 dispute rate over Paddle and Dodo.",
+      "faqs": [
+        {
+          "q": "Why does $0.40 vs $0.50 fixed fee matter so much at $15 AOV?",
+          "a": "Across 1,333 monthly payments, even a $0.10 fixed-fee savings keeps $133/mo ($1,600/yr) in net profit."
+        },
+        {
+          "q": "How do 0.45% disputes impact Dodo vs Paddle or Creem?",
+          "a": "Six disputes per month cost $180/mo on Dodo ($30 each) versus $90/mo on $15-dispute platforms."
+        },
+        {
+          "q": "Should consumer AI apps bundle 3-month passes?",
+          "a": "Yes—raising ticket size from $15/mo to $39 quarterly slashes fixed-fee overhead by more than half."
+        }
+      ]
+    },
+    {
+      "slug": "eu-vat-oss-compliance-breakeven",
+      "category": "EU VAT Compliance",
+      "title": "Heavy EU VAT Traffic (60% Europe): MoR vs Stripe Billing + Tax + CPA",
+      "metaDescription": "Break even between outsourcing EU VAT filings to an MoR vs running Stripe Tax + EU OSS accounting retainers yourself.",
+      "preset": {
+        "monthlyGrossUsd": 18000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 60,
+        "fxConversionSharePct": 50,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 400,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$18,000/mo with 60% international buyers, 50% EUR/GBP currency conversions, and $400/mo VAT filing overhead.",
+      "whyPlatformWins": "Stripe DIY + Tax + $400/mo EU compliance retainers exceed 7% effective cost, while zero-intl-surcharge MoRs shield margins cleanly.",
+      "faqs": [
+        {
+          "q": "Does Stripe Tax handle EU VAT OSS registration for non-EU founders?",
+          "a": "Stripe Tax calculates rates automatically, but separate registration and quarterly OSS remittance remain your responsibility unless using a full MoR."
+        },
+        {
+          "q": "How does 50% non-USD currency conversion hit Stripe fees?",
+          "a": "Half of revenue pays +1.0% currency conversion on Stripe US accounts alongside +1.5% foreign card surcharges."
+        },
+        {
+          "q": "Do Paddle and Creem remit EU VAT directly?",
+          "a": "Yes—both act as the legal Merchant of Record and remit EU VAT under their own tax registrations."
+        }
+      ]
+    },
+    {
+      "slug": "indie-creator-tools-1000-mrr",
+      "category": "Early Indie SaaS",
+      "title": "First $1,000 MRR SaaS: Lowest Starting Fees With $0 Fixed Cost",
+      "metaDescription": "Model real fees on your first $1,000/mo SaaS revenue across Polar Starter, Creem, Dodo, Paddle, and Stripe.",
+      "preset": {
+        "monthlyGrossUsd": 1000,
+        "averageOrderValueUsd": 25,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$1,000/mo across 40 monthly $25 customers (40% international).",
+      "whyPlatformWins": "At $1,000 MRR, Creem (3.9% + $0.40) takes only ~$55/mo with $0 monthly fixed overhead, whereas external $250 tax-filing tools make Stripe DIY uneconomical.",
+      "faqs": [
+        {
+          "q": "Which Polar plan applies at $1,000 MRR?",
+          "a": "At $1,000/mo and $25 AOV, Polar Starter ($0/mo + 5.0% + $0.50) beats Polar Pro ($20/mo) on total dollar spend."
+        },
+        {
+          "q": "Why should $1K MRR founders avoid monthly fixed tax software?",
+          "a": "A $250/mo tax compliance subscription consumes 25% of revenue at $1,000/mo, compared to ~$55–$70 total on a pay-as-you-go MoR."
+        },
+        {
+          "q": "Can I migrate later if my MRR reaches $50K?",
+          "a": "Yes, though switching billing providers with active card tokens requires token migration support—model 12-month scale early."
+        }
+      ]
+    },
+    {
+      "slug": "enterprise-scale-250k-mrr-polar-scale",
+      "category": "High-Scale SaaS ($250K)",
+      "title": "$250K MRR Scale-Up: Polar Scale vs Creem vs Stripe DIY Custom Tax",
+      "metaDescription": "Compare full-scale MoR costs at $250,000/mo ($3M ARR) across Polar Scale ($400/mo + 3.4%), Creem (3.9%), and Stripe DIY.",
+      "preset": {
+        "monthlyGrossUsd": 250000,
+        "averageOrderValueUsd": 149,
+        "internationalSharePct": 45,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.1,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 800,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$250,000/mo recurring SaaS ($149 AOV, ~1,678 tx/mo, $800/mo enterprise tax ops).",
+      "whyPlatformWins": "At $3M ARR, Polar Scale ($400/mo + 3.4% + $0.30) and Creem (3.9% + $0.40) both save $30,000+/yr versus public 5%+ flat MoRs while Stripe DIY competes closely on blended total cost.",
+      "faqs": [
+        {
+          "q": "Does Polar Scale ($400/mo) pay for itself at $250K MRR?",
+          "a": "Yes—Polar Scale easily outperforms Polar Growth once volume crosses ~$120K/mo, trimming effective rate near ~4.44% with 45% international cards."
+        },
+        {
+          "q": "Should $250K/mo teams negotiate bespoke Paddle rates?",
+          "a": "Yes—above $100K/mo, Paddle enterprise contracts routinely negotiate below the public 5.0% baseline."
+        },
+        {
+          "q": "When does Stripe DIY overtake all MoRs at scale?",
+          "a": "Once internal finance/tax tooling costs drop below 0.5% of gross revenue and US card concentration stays high."
+        }
+      ]
+    },
+    {
+      "slug": "lemon-squeezy-50k-migration-model",
+      "category": "Lemon Squeezy Sunset",
+      "title": "$50K MRR Leaving Lemon Squeezy: Annual Fee Savings Across Replacement MoRs",
+      "metaDescription": "Benchmark $50,000/mo SaaS subscriptions migrating off Lemon Squeezy before March 31, 2027 across Creem, Polar, Paddle, and Stripe.",
+      "preset": {
+        "monthlyGrossUsd": 50000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 350,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$50,000/mo subscription migration off Lemon Squeezy before the March 31, 2027 shutdown.",
+      "whyPlatformWins": "Replacing Lemon Squeezy's stacked international and subscription surcharges with Creem or Polar Growth recovers $15,000+ per year in net revenue.",
+      "faqs": [
+        {
+          "q": "How much does $50K MRR save per year leaving Lemon Squeezy for Creem or Polar?",
+          "a": "Eliminating Lemon Squeezy's stacked +1.5% international and +0.5% subscription markups saves over $1,000/mo ($12,000+/yr) immediately."
+        },
+        {
+          "q": "Should Lemon Squeezy founders migrate to Stripe Managed Payments?",
+          "a": "Compare carefully—Stripe Managed Payments adds 3.5% on top of 2.9% + $0.30 plus international and FX markups, often running higher than Paddle or Polar."
+        },
+        {
+          "q": "How long should teams budget to migrate subscriptions safely?",
+          "a": "Allow 4–8 weeks for payment-token vault export, webhook rewrites, and tax-invoice continuity prior to March 31, 2027."
+        }
+      ]
+    },
+    {
+      "slug": "fx-heavy-gbp-eur-saas-margin",
+      "category": "Multi-Currency FX Spread",
+      "title": "Local EUR & GBP Pricing (70% FX Conversion): Avoiding Hidden 1% Spreads",
+      "metaDescription": "Measure how +1.0% multi-currency FX fees compound on Stripe setups when displaying local EUR and GBP checkout prices.",
+      "preset": {
+        "monthlyGrossUsd": 20000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 70,
+        "fxConversionSharePct": 70,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$20,000/mo with 70% non-US buyers paying in non-USD currencies.",
+      "whyPlatformWins": "With 70% non-US cards and 70% currency conversions, zero-surcharge MoRs protect over $350/mo against stacked +1.5% card and +1.0% FX spreads.",
+      "faqs": [
+        {
+          "q": "How much does 70% FX conversion add on Stripe accounts?",
+          "a": "At $20,000/mo, 70% conversion volume at +1.0% adds $140/mo on top of $210/mo in international card fees."
+        },
+        {
+          "q": "Does charging strictly in USD eliminate the +1.0% FX conversion fee?",
+          "a": "Yes—if settlement and presentment currencies match USD, Stripe omits the 1.0% FX fee, though the +1.5% foreign card fee still applies to non-US cards."
+        },
+        {
+          "q": "Does local currency display still improve SaaS conversion?",
+          "a": "Yes—for European buyers, local EUR/GBP checkout often lifts paid conversion enough to justify FX modeling."
+        }
+      ]
+    }
+  ]
+}

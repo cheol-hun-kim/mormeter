@@ -85,7 +85,7 @@ function checkPricingSchema(pricingData) {
   return errors;
 }
 
-function checkContentIntegrity(pricingData, comparisonsData, scenariosData) {
+function checkContentIntegrity(pricingData, comparisonsData, scenariosData, backlogData) {
   const errors = [];
   const platformIds = new Set((pricingData?.platforms || []).map((p) => p.id));
 
@@ -124,6 +124,20 @@ function checkContentIntegrity(pricingData, comparisonsData, scenariosData) {
     }
   }
 
+  for (const bsc of backlogData?.scenarios || []) {
+    if (!bsc.slug) {
+      errors.push('Backlog scenario missing slug');
+      continue;
+    }
+    const summary = calculateMorCosts(bsc.preset || {});
+    if (!Number.isFinite(summary.bestMorWinner?.totalFeesMonthlyUsd)) {
+      errors.push(`Backlog scenario ${bsc.slug} produced non-finite fee output`);
+    }
+    if (BAD_STRING_PATTERN.test(JSON.stringify(bsc))) {
+      errors.push(`Backlog scenario ${bsc.slug} contains NaN/undefined/$null`);
+    }
+  }
+
   return errors;
 }
 
@@ -143,7 +157,7 @@ function checkFreshness(pricingData, nowMs) {
   return { errors, warnings };
 }
 
-function checkAffiliateIntegrity(affiliatesData, pricingData) {
+function checkAffiliateIntegrity(affiliatesData, pricingData, schemaSql) {
   const errors = [];
   const partners = affiliatesData?.partners || {};
   for (const p of pricingData?.platforms || []) {
@@ -164,6 +178,12 @@ function checkAffiliateIntegrity(affiliatesData, pricingData) {
     } catch {
       errors.push(`Affiliate partner ${key} has malformed URL`);
     }
+    if (typeof schemaSql === 'string' && schemaSql.trim() && !schemaSql.includes(`'${key}'`)) {
+      errors.push(`Affiliate partner "${key}" missing from supabase/schema.sql RLS allowlist`);
+    }
+  }
+  if (typeof schemaSql === 'string' && schemaSql.trim() && !schemaSql.includes('public.email_subscribers')) {
+    errors.push('supabase/schema.sql missing public.email_subscribers table');
   }
   return errors;
 }
@@ -203,16 +223,20 @@ export async function runDataIntegrityAudit({
   pricingData = null,
   comparisonsData = null,
   scenariosData = null,
+  backlogData = null,
   affiliatesData = null,
+  schemaSql = null,
   headersText = null
 } = {}) {
   const dataDir = path.join(rootDir, 'src', 'data');
-  const [loadedPricing, loadedComparisons, loadedScenarios, loadedAffiliates, loadedHeaders] =
+  const [loadedPricing, loadedComparisons, loadedScenarios, loadedBacklog, loadedAffiliates, loadedSchemaSql, loadedHeaders] =
     await Promise.all([
       pricingData ? Promise.resolve(pricingData) : readJsonSafe(path.join(dataDir, 'mor-pricing.json'), {}),
       comparisonsData ? Promise.resolve(comparisonsData) : readJsonSafe(path.join(dataDir, 'mor-comparisons.json'), { pairs: [] }),
       scenariosData ? Promise.resolve(scenariosData) : readJsonSafe(path.join(dataDir, 'mor-scenarios.json'), { scenarios: [] }),
+      backlogData ? Promise.resolve(backlogData) : readJsonSafe(path.join(dataDir, 'mor-backlog.json'), { scenarios: [] }),
       affiliatesData ? Promise.resolve(affiliatesData) : readJsonSafe(path.join(rootDir, 'src', 'config', 'affiliates.json'), { partners: {} }),
+      schemaSql !== null ? Promise.resolve(schemaSql) : fs.readFile(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8').catch(() => ''),
       headersText !== null ? Promise.resolve(headersText) : fs.readFile(path.join(rootDir, 'public', '_headers'), 'utf8').catch(() => '')
     ]);
 
@@ -230,9 +254,9 @@ export async function runDataIntegrityAudit({
 
   const placeholderErrors = checkPlaceholderScan(srcFiles);
   const pricingErrors = checkPricingSchema(loadedPricing);
-  const contentErrors = checkContentIntegrity(loadedPricing, loadedComparisons, loadedScenarios);
+  const contentErrors = checkContentIntegrity(loadedPricing, loadedComparisons, loadedScenarios, loadedBacklog);
   const freshness = checkFreshness(loadedPricing, nowMs);
-  const affiliateErrors = checkAffiliateIntegrity(loadedAffiliates, loadedPricing);
+  const affiliateErrors = checkAffiliateIntegrity(loadedAffiliates, loadedPricing, loadedSchemaSql);
   const uiHeaderErrors = checkUiAndHeaderHygiene(loadedHeaders, srcFiles);
 
   const checks = [
@@ -249,7 +273,10 @@ export async function runDataIntegrityAudit({
     {
       name: 'Comparison & Scenario Integrity',
       ok: contentErrors.length === 0,
-      detail: contentErrors.length === 0 ? `${(loadedComparisons?.pairs || []).length} pairs, ${(loadedScenarios?.scenarios || []).length} scenarios verified` : `${contentErrors.length} errors`
+      detail:
+        contentErrors.length === 0
+          ? `${(loadedComparisons?.pairs || []).length} pairs, ${(loadedScenarios?.scenarios || []).length} active + ${(loadedBacklog?.scenarios || []).length} backlog verified`
+          : `${contentErrors.length} errors`
     },
     {
       name: 'Data Freshness Watchdog',
@@ -257,9 +284,9 @@ export async function runDataIntegrityAudit({
       detail: freshness.errors.length > 0 ? freshness.errors[0] : freshness.warnings.length > 0 ? `${freshness.warnings.length} warnings` : 'Fee schedules fresh'
     },
     {
-      name: 'Affiliate URL Hygiene',
+      name: 'Affiliate URL & RLS Parity',
       ok: affiliateErrors.length === 0,
-      detail: affiliateErrors.length === 0 ? `${Object.keys(loadedAffiliates?.partners || {}).length} partners allowlisted` : `${affiliateErrors.length} violations`
+      detail: affiliateErrors.length === 0 ? `${Object.keys(loadedAffiliates?.partners || {}).length} partners allowlisted & RLS synced` : `${affiliateErrors.length} violations`
     },
     {
       name: 'UI & Security Header Hygiene',

@@ -1,0 +1,64 @@
+name: MoRMeter Weekly Growth & CEO Briefing
+
+on:
+  schedule:
+    # Runs Monday 09:17 KST (00:17 UTC) to avoid top-of-hour collisions and StackMeter runs
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: mormeter-main-write
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-growth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Expand weekly MoR scenarios from backlog
+        run: node scripts/weekly-growth-agent.mjs --expand
+
+      - name: Run integrity audit, tests, build & 5-Gate QA
+        run: |
+          npm run audit:integrity
+          npm test
+          npm run build
+          npm run qa
+
+      - name: Commit and push expanded scenarios if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(growth): expand weekly MoRMeter scenarios"
+            git pull --rebase --autostash origin main
+            git push origin main
+            sleep 60
+          else
+            echo "No scenario changes to commit."
+          fi
+
+      - name: Deliver Korean CEO report to Discord
+        env:
+          SITE_URL: https://mormeter.1286orbital21.workers.dev
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/weekly-growth-agent.mjs --report
