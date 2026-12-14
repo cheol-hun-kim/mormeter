@@ -197,6 +197,72 @@
           "a": "Yes. Above ~$50K–$100K/mo, Paddle sales routinely offers custom volume pricing below the 5.0% public pay-as-you-go tier."
         }
       ]
+    },
+    {
+      "slug": "bootstrapped-saas-5k-mrr-first-mor",
+      "category": "Bootstrapped $5K MRR",
+      "title": "$5K MRR Bootstrapped SaaS: Polar Pro vs Creem vs Paddle",
+      "metaDescription": "Compare net take-home at $5,000/mo across Polar Pro ($20/mo), Creem (3.9% + $0.40), and Paddle (5.0% + $0.50) with 40% international buyers.",
+      "preset": {
+        "monthlyGrossUsd": 5000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$5,000/mo recurring SaaS ($29 AOV, ~172 tx/mo, 40% non-US cards).",
+      "whyPlatformWins": "Creem (3.9% + $0.40 flat, zero foreign card markup) and Polar Pro ($20/mo + 3.8% + $0.40) keep monthly fees noticeably lower than Paddle's 5.0% + $0.50.",
+      "faqs": [
+        {
+          "q": "At $5K MRR, is Polar Pro cheaper than Polar Starter?",
+          "a": "Yes—at $5,000 gross and $29 AOV, Polar Pro saves ~$57 in variable percentage/per-tx fees against a $20 fixed fee, yielding net savings."
+        },
+        {
+          "q": "Should a $5K founder pick Stripe DIY instead of an MoR?",
+          "a": "Not if you account for $250+/mo in external VAT registration and tax-filing software, which puts Stripe DIY total cost well above MoR options at $5K MRR."
+        },
+        {
+          "q": "What if 100% of customers pay with US domestic cards?",
+          "a": "At 0% international cards, Polar Pro beats Creem slightly because Polar's 3.8% + $0.40 rate undercuts Creem once gross passes ~$20,000, while sitting nearly neck-and-neck at $5,000."
+        }
+      ]
+    },
+    {
+      "slug": "us-domestic-saas-stripe-vs-polar",
+      "category": "US Domestic Focus",
+      "title": "85% US Buyers ($30K MRR): Stripe DIY vs Polar Growth vs Paddle",
+      "metaDescription": "Model net margin when 85% of SaaS buyers sit inside the United States across Stripe DIY + Tax, Polar Growth, and Paddle.",
+      "preset": {
+        "monthlyGrossUsd": 30000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 15,
+        "fxConversionSharePct": 5,
+        "isRecurring": true,
+        "chargebackRatePct": 0.15,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$30,000/mo revenue with 85% US domestic cards and minimal currency conversion.",
+      "whyPlatformWins": "With mostly domestic US buyers, Polar Growth ($100/mo + 3.6% + $0.35) and Creem stay tightly matched, while Stripe DIY narrows the gap when tax filing overhead stays modest.",
+      "faqs": [
+        {
+          "q": "Why does Polar gain ground on domestic US traffic?",
+          "a": "Polar's +1.5% international surcharge only touches non-US cards, so 85% US traffic avoids most of that cross-border fee."
+        },
+        {
+          "q": "Does Stripe DIY beat Paddle at $30K US-heavy MRR?",
+          "a": "Yes—at 15% international share and $250/mo tax filing overhead, Stripe DIY saves several hundred dollars monthly compared to Paddle's 5.0% flat rate."
+        },
+        {
+          "q": "When should US-only founders switch to an MoR anyway?",
+          "a": "Once economic nexus thresholds trigger across 10+ US states, outsourcing sales-tax filing to an MoR eliminates audit overhead."
+        }
+      ]
     }
   ]
 }
