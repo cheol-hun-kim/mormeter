@@ -151,7 +151,7 @@ async function main() {
   const isExpand = args.has('--expand');
   const isReport = args.has('--report') || (!isExpand && !isDry);
 
-  const siteUrl = process.env.SITE_URL || 'https://mormeter.1286orbital21.workers.dev';
+  const siteUrl = process.env.SITE_URL || 'https://mormeter.com';
   const scenariosPath = path.join(DATA_DIR, 'mor-scenarios.json');
   const backlogPath = path.join(DATA_DIR, 'mor-backlog.json');
   const comparisonsPath = path.join(DATA_DIR, 'mor-comparisons.json');

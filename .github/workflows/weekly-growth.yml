@@ -57,7 +57,7 @@ jobs:
 
       - name: Deliver Korean CEO report to Discord
         env:
-          SITE_URL: https://mormeter.1286orbital21.workers.dev
+          SITE_URL: https://mormeter.com
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
