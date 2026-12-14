@@ -136,6 +136,38 @@ a {
   }
 }
 
+.hero-compact {
+  padding-block: 16px 20px;
+}
+
+@media (min-width: 768px) {
+  .hero-compact {
+    padding-block: 20px 24px;
+  }
+}
+
+.hero-compact .hero-title {
+  font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+}
+
+.hero-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.hero-meta-strip strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
 /* Asymmetric 38% : 62% Calculator Split */
 .split-38-62 {
   display: grid;

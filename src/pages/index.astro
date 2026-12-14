@@ -81,14 +81,14 @@ const jsonLd = {
   activeNav="home"
   jsonLd={jsonLd}
 >
-  <section class="section-pad" style="border-bottom: 1px solid var(--border-subtle);">
-    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
-      <h1 class="hero-title" style="max-width: 19ch;">
+  <section class="hero-compact" style="border-bottom: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 14px;">
+      <h1 class="hero-title" style="max-width: 24ch;">
         Stop losing margin to hidden international and tax fees.
       </h1>
 
-      <p class="prose" style="font-size: 1.125rem;">
-        Headline 2.9% or 5% payment rates hide cross-border card markups, currency conversion spreads, subscription billing fees, and global VAT compliance costs. Model exact monthly net take-home in seconds.
+      <p class="prose" style="font-size: 1rem;">
+        Headline 2.9% or 5% payment rates hide cross-border markups, FX spreads, subscription billing fees, and global VAT compliance costs. Model exact monthly net take-home in seconds.
       </p>
 
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
@@ -100,27 +100,14 @@ const jsonLd = {
         </a>
       </div>
 
-      <div class="kpi-strip">
-        <div class="kpi-cell">
-          <span class="kpi-label">Platforms Modeled</span>
-          <span class="kpi-value num">{pricingData.platforms.length}</span>
-          <span class="kpi-sub">5 Full MoRs + Stripe DIY</span>
-        </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">Fee Layers Checked</span>
-          <span class="kpi-value num">6</span>
-          <span class="kpi-sub">Base · Intl · FX · Tax · Payout · Dispute</span>
-        </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">SaaS Benchmarks</span>
-          <span class="kpi-value num">{totalGuides}</span>
-          <span class="kpi-sub">Comparisons &amp; MRR presets</span>
-        </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">Rates Verified</span>
-          <span class="kpi-value num">{pricingData.lastVerified.slice(5)}</span>
-          <span class="kpi-sub">{pricingData.lastVerified} schedule</span>
-        </div>
+      <div class="hero-meta-strip">
+        <span><strong>{pricingData.platforms.length}</strong> Platforms (5 Full MoRs + Stripe DIY)</span>
+        <span aria-hidden="true">·</span>
+        <span><strong>6</strong> Fee Layers Checked</span>
+        <span aria-hidden="true">·</span>
+        <span><strong>{totalGuides}</strong> SaaS Benchmarks</span>
+        <span aria-hidden="true">·</span>
+        <span>Rates Verified <strong>{pricingData.lastVerified}</strong></span>
       </div>
     </div>
   </section>
