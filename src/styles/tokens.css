@@ -1,0 +1,88 @@
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+
+  /* 60% Primary Canvas (Warm Editorial Ivory) */
+  --bg-primary: #FAF8F3;
+  /* 30% Elevated Surfaces */
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F1F5F9;
+  --bg-dark-surface: #0F172A;
+
+  /* Borders */
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* 10% Brand Accent (Fintech Emerald - Primary CTA & Active States ONLY) */
+  --bg-accent: #047857;
+  --bg-accent-hover: #065F46;
+
+  /* Semantic Typography */
+  --text-primary: #080908;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Universal Surface-Luminance Law */
+  --text-on-accent: #FFFFFF;
+  --text-on-dark: #FFFFFF;
+  --text-on-light: #080908;
+
+  /* Functional Data Status */
+  --status-save-bg: #ECFDF5;
+  --status-save-text: #065F46;
+  --status-save-border: #A7F3D0;
+
+  --status-warn-bg: #FFFBEB;
+  --status-warn-text: #92400E;
+  --status-warn-border: #FDE68A;
+
+  /* Chart Series Palette */
+  --chart-1: #059669;
+  --chart-2: #0F172A;
+  --chart-3: #2563EB;
+  --chart-4: #64748B;
+  --chart-5: #D97706;
+
+  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+
+  --bg-primary: #0B0F19;
+  --bg-secondary: #161F30;
+  --bg-tertiary: #1E293B;
+  --bg-dark-surface: #1E293B;
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --bg-accent: #047857;
+  --bg-accent-hover: #059669;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #94A3B8;
+
+  --text-on-accent: #FFFFFF;
+  --text-on-dark: #FFFFFF;
+  --text-on-light: #080908;
+
+  --status-save-bg: rgba(16, 185, 129, 0.14);
+  --status-save-text: #6EE7B7;
+  --status-save-border: rgba(16, 185, 129, 0.32);
+
+  --status-warn-bg: rgba(245, 158, 11, 0.14);
+  --status-warn-text: #FCD34D;
+  --status-warn-border: rgba(245, 158, 11, 0.32);
+
+  --chart-1: #34D399;
+  --chart-2: #E2E8F0;
+  --chart-3: #60A5FA;
+  --chart-4: #64748B;
+  --chart-5: #FBBF24;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+}

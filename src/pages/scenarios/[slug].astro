@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MorCalculator from '../../components/MorCalculator.astro';
+import PriceAlertBar from '../../components/PriceAlertBar.astro';
+import scenariosData from '../../data/mor-scenarios.json';
+import type { MorWorkloadInput } from '../../lib/calc-mor';
+
+export function getStaticPaths() {
+  return scenariosData.scenarios.map((sc) => ({
+    params: { slug: sc.slug },
+    props: { sc }
+  }));
+}
+
+const { sc } = Astro.props;
+const preset = sc.preset as Partial<MorWorkloadInput>;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: sc.title,
+      url: `https://mormeter.com/scenarios/${sc.slug}/`,
+      description: sc.metaDescription
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: sc.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title={`${sc.title} — MoRMeter`}
+  description={sc.metaDescription}
+  canonicalPath={`/scenarios/${sc.slug}/`}
+  activeNav="mor"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+      <MorCalculator
+        engineBadge={sc.category}
+        heading={sc.title}
+        subheading={sc.whyPlatformWins}
+        initialPreset={preset}
+      />
+
+      <PriceAlertBar sourcePath={`/scenarios/${sc.slug}/`} />
+    </div>
+  </section>
+
+  <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 20px;">
+      <h2 class="section-title">Scenario FAQ</h2>
+      <div class="grid-3">
+        {sc.faqs.map((faq) => (
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <h3>{faq.q}</h3>
+            <p style="font-size: 0.9375rem;">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,202 @@
+{
+  "scenarios": [
+    {
+      "slug": "micro-saas-9-dollar-pricing-mor-fees",
+      "category": "Micro-Ticket Pricing",
+      "title": "Why $9/mo SaaS Plans Lose 10.6%+ to Flat MoR Fixed Fees",
+      "metaDescription": "See how $0.30–$0.50 fixed per-transaction fees erode margins on $9/mo SaaS plans across Paddle, Polar, Creem, and Stripe.",
+      "preset": {
+        "monthlyGrossUsd": 1800,
+        "averageOrderValueUsd": 9,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$1,800/mo gross across 200 monthly $9 checkouts with 40% international buyers.",
+      "whyPlatformWins": "Creem ($0.40 fixed per tx, 0% intl card surcharge) keeps effective fees lowest among full MoRs at $9 tickets, whereas Paddle ($0.50 fixed) exceeds 10.5% effective rate before raising prices or switching users to annual billing.",
+      "faqs": [
+        {
+          "q": "Why are payment fees over 10% on a $9/mo plan?",
+          "a": "A $0.50 fixed fee alone represents 5.56% of a $9 charge, stacking directly onto the 3.9%–5.0% percentage rate."
+        },
+        {
+          "q": "How can a $9 SaaS cut effective MoR fees in half?",
+          "a": "Switch buyers from $9/mo to $90/yr annual billing so fixed fees hit once per year instead of 12 times."
+        },
+        {
+          "q": "Which MoR wins on $9 micro-tickets?",
+          "a": "Creem ($0.40 fixed, 0% cross-border markup) outperforms both Paddle and Stripe Managed Payments at sub-$10 ticket sizes."
+        }
+      ]
+    },
+    {
+      "slug": "indie-saas-10k-mrr-global-vat",
+      "category": "Indie SaaS Growth",
+      "title": "$10K MRR Indie SaaS: Polar Pro vs Paddle vs Stripe DIY",
+      "metaDescription": "True net take-home calculation at $10,000/mo across Polar.sh, Creem, Paddle, and Stripe Billing + Tax with global VAT compliance.",
+      "preset": {
+        "monthlyGrossUsd": 10000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$10,000/mo recurring SaaS ($29 AOV, ~345 orders/mo, 40% non-US buyers).",
+      "whyPlatformWins": "At $10K MRR, Creem (3.9% + $0.40 flat) and Polar Pro ($20/mo + 3.8% + $0.40) both deliver substantially higher monthly take-home than Paddle or Stripe Managed Payments.",
+      "faqs": [
+        {
+          "q": "At $10K MRR, should an indie founder pick Polar Pro or Paddle?",
+          "a": "With 40% international buyers, Polar Pro ($20/mo + 3.8% + $0.40) saves money over Paddle's flat 5% + $0.50, while Creem edges even lower when cross-border buyer share rises."
+        },
+        {
+          "q": "Is Stripe DIY cheaper at $10K MRR once tax filing is included?",
+          "a": "Usually not once you factor in $250/mo for multi-country tax filing/CPA software plus +0.7% Billing and +0.5% Tax fees."
+        },
+        {
+          "q": "What happens to net take-home if annual billing doubles AOV?",
+          "a": "Doubling AOV cuts fixed per-transaction fee drag by 50%, saving ~$65–$85/mo immediately."
+        }
+      ]
+    },
+    {
+      "slug": "b2b-saas-50k-mrr-stripe-vs-mor",
+      "category": "B2B SaaS Scale",
+      "title": "$50K MRR B2B SaaS: Polar Scale vs Creem vs Stripe DIY Break-Even",
+      "metaDescription": "Analyze when $50,000/mo B2B SaaS should graduate from flat MoRs to tiered MoR pricing or Stripe DIY with automated VAT compliance.",
+      "preset": {
+        "monthlyGrossUsd": 50000,
+        "averageOrderValueUsd": 99,
+        "internationalSharePct": 35,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.1,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 350,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$50,000/mo B2B seats at $99 AOV (505 tx/mo, low 0.1% disputes, 35% international).",
+      "whyPlatformWins": "At $50K MRR and $99 tickets, Polar Growth ($100/mo + 3.6% + $0.35) and Creem (3.9% + $0.40) compete tightly around ~4.3%–4.4% effective rate, both outperforming Paddle (5.5%) and Stripe Managed Payments (7.2%+).",
+      "faqs": [
+        {
+          "q": "Why does $50K MRR still favor tiered MoRs over Stripe Managed Payments?",
+          "a": "Stripe Managed Payments charges ~7.2%+ blended with international/FX buyers compared to ~4.3%–4.4% on Polar Growth or Creem—saving over $1,300/mo."
+        },
+        {
+          "q": "What is the effective fee percentage on Paddle at $99 AOV?",
+          "a": "$0.50 on $99 is 0.51%, putting Paddle around ~5.51% effective before any dispute fees."
+        },
+        {
+          "q": "Does Stripe DIY beat MoRs if most customers are domestic US B2B?",
+          "a": "If international share drops below 15%, Stripe DIY's 2.9% domestic rate plus $350 tax filing often becomes the cheapest overall stack."
+        }
+      ]
+    },
+    {
+      "slug": "ai-app-usage-billing-mor-cost",
+      "category": "AI Wrapper & Credits",
+      "title": "AI Credit Pack ($19 One-Time) MoR Fee Analysis",
+      "metaDescription": "Compare one-time credit pack payment fees across Creem, Dodo Payments, Polar, Paddle, and Stripe for AI applications.",
+      "preset": {
+        "monthlyGrossUsd": 12000,
+        "averageOrderValueUsd": 19,
+        "internationalSharePct": 60,
+        "fxConversionSharePct": 35,
+        "isRecurring": false,
+        "chargebackRatePct": 0.4,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$12,000/mo across $19 non-recurring AI credit top-ups (632 orders, 60% international, 0.4% disputes).",
+      "whyPlatformWins": "Without recurring billing surcharges, Creem (3.9% + $0.40, 0% foreign card markup) cleanly leads global AI credit sales, while Dodo avoids its +0.5% subscription surcharge on one-time packs.",
+      "faqs": [
+        {
+          "q": "How do higher chargebacks in AI apps affect MoR fees?",
+          "a": "At 632 monthly orders and a 0.4% dispute rate (~2.5 disputes/mo), Dodo ($30/dispute) loses $76/mo in dispute penalties versus ~$38/mo on $15-dispute platforms."
+        },
+        {
+          "q": "Why sell $19 packs instead of $5 packs?",
+          "a": "A $5 charge loses ~13% to $0.40–$0.50 fixed fees alone; bundling into $19 packs drops fixed fee drag near 2.1%–2.6%."
+        },
+        {
+          "q": "Are FX surcharges avoidable on one-time credit sales?",
+          "a": "Settling checkout in your payout currency avoids Stripe's +1.0% FX fee, though presenting local EUR/GBP pricing increases buyer conversion."
+        }
+      ]
+    },
+    {
+      "slug": "eu-uk-heavy-audience-fx-fees",
+      "category": "Global EU/UK Audience",
+      "title": "75% Non-US Buyers: When Flat International MoRs Beat Tiered Rates",
+      "metaDescription": "See why +1.5% international card surcharges make tiered MoRs cost more than flat cross-border pricing when 75% of buyers sit outside the US.",
+      "preset": {
+        "monthlyGrossUsd": 20000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 75,
+        "fxConversionSharePct": 55,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$20,000/mo revenue with 75% non-US cards and 55% non-USD currency conversions.",
+      "whyPlatformWins": "At 75% international card share, +1.5% cross-border markups add 1.125% straight onto Polar, Dodo, and Stripe—letting Creem (3.9% + $0.40 flat) and Paddle (5.0% + $0.50 flat) protect international margins.",
+      "faqs": [
+        {
+          "q": "How much does a 75% international audience add on +1.5% surcharge platforms?",
+          "a": "On $20,000/mo, 75% non-US share at +1.5% adds $225/mo ($2,700/yr) in hidden cross-border fees alone."
+        },
+        {
+          "q": "Does Paddle charge extra for EU/UK cards?",
+          "a": "No. Paddle includes non-US card fees inside its flat 5.0% + $0.50 rate."
+        },
+        {
+          "q": "How does multi-currency FX affect Stripe Managed Payments here?",
+          "a": "Stacking +1.5% foreign card and +1.0% FX on top of 6.4% drives effective Stripe Managed rates above 8% on international buyers."
+        }
+      ]
+    },
+    {
+      "slug": "high-ticket-499-annual-plan-mor",
+      "category": "Annual Enterprise Tier",
+      "title": "$499 Annual Team Plan ($100K/mo): Polar Growth vs Creem vs Paddle",
+      "metaDescription": "Calculate how much $499/yr B2B team subscriptions save on Polar Growth (3.6% + $0.35) and Creem (3.9%) vs Paddle (5.0% + $0.50) at $100,000/mo gross revenue.",
+      "preset": {
+        "monthlyGrossUsd": 100000,
+        "averageOrderValueUsd": 499,
+        "internationalSharePct": 30,
+        "fxConversionSharePct": 15,
+        "isRecurring": true,
+        "chargebackRatePct": 0.1,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 500,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$100,000/mo across 200 annual $499 B2B licenses (30% international).",
+      "whyPlatformWins": "High $499 ticket size neutralizes fixed per-tx fees (~0.07%–0.10%), so percentage spread dominates: Creem (3.9%) and Polar Growth ($100/mo + 3.6%) save ~$900–$1,100/mo versus Paddle's 5.0%.",
+      "faqs": [
+        {
+          "q": "Why do percentage fees matter more than $0.30–$0.50 fixed fees at $499 AOV?",
+          "a": "At $499 per checkout, $0.50 is just 0.10%, whereas a 1.1%–1.4% headline rate gap equals $1,100–$1,400/mo on $100,000 gross volume."
+        },
+        {
+          "q": "At $100K/mo, does Stripe DIY with custom enterprise tax CPA beat all MoRs?",
+          "a": "Yes—even factoring in $500/mo tax-filing overhead, Stripe DIY saves ~$500–$1,500/mo over 5% MoRs if your finance team can shoulder sales-tax registrations."
+        },
+        {
+          "q": "Can high-volume SaaS negotiate custom Paddle pricing below 5%?",
+          "a": "Yes. Above ~$50K–$100K/mo, Paddle sales routinely offers custom volume pricing below the 5.0% public pay-as-you-go tier."
+        }
+      ]
+    }
+  ]
+}

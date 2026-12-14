@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import pricingData from '../data/mor-pricing.json';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'MoRMeter Methodology & Verified 2026 Fee Formulas',
+  url: 'https://mormeter.com/methodology/',
+  description:
+    'Published formulas, international card surcharges, currency conversion layers, and automated Polar tier selection behind MoRMeter.'
+};
+---
+
+<BaseLayout
+  title="Methodology & Fee Formulas — MoRMeter"
+  description="Full mathematical transparency for Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax."
+  canonicalPath="/methodology/"
+  activeNav="methodology"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 32px;">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <span class="badge badge-save" style="align-self: flex-start;">
+          Last Verified {pricingData.lastVerified}
+        </span>
+        <h1 class="hero-title" style="max-width: 22ch;">
+          How MoRMeter calculates real SaaS net take-home.
+        </h1>
+        <p class="prose">
+          Headline checkout fees ignore four compounding drains: non-US card surcharges, currency conversion spreads, subscription billing add-ons, and Seller-of-Record tax compliance overhead.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h3>1. Base Processing + MoR Markup</h3>
+          <p style="font-size: 0.9375rem;">
+            Computed as Gross Volume × Platform Percentage + Monthly Transactions × Fixed Fee. Polar.sh evaluates Starter ($0), Pro ($20), Growth ($100), and Scale ($400) simultaneously and selects whichever minimizes total monthly fee drag.
+          </p>
+        </div>
+
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h3>2. Cross-Border &amp; FX Surcharges</h3>
+          <p style="font-size: 0.9375rem;">
+            Applied strictly to the share of buyers paying with non-US cards (+1.5% on Polar, Dodo, Stripe) and multi-currency payouts (+1.0% on Stripe). Flat cross-border MoRs (Paddle, Creem) charge 0% extra on foreign cards.
+          </p>
+        </div>
+
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h3>3. Recurring Billing &amp; Sales Tax Ops</h3>
+          <p style="font-size: 0.9375rem;">
+            Subscriptions add +0.5% on Dodo and +0.7% on Stripe Billing (+0.5% Stripe Tax). For non-MoR setups (Stripe DIY), optional CPA / multi-jurisdiction VAT filing overhead is explicitly separated so founders can toggle it on or off.
+          </p>
+        </div>
+
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h3>4. Chargebacks &amp; International Payouts</h3>
+          <p style="font-size: 0.9375rem;">
+            Disputes multiply expected monthly chargeback count by each vendor's dispute fee ($15 on most MoRs, $30 on Dodo). International SWIFT/FX payout spreads are modeled cleanly when toggled away from local ACH/SEPA transfers.
+          </p>
+        </div>
+      </div>
+
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
+        <h2>Platform Billing Notes ({pricingData.lastVerified})</h2>
+        <ul style="display: flex; flex-direction: column; gap: 10px; padding-left: 20px; margin: 0;">
+          {Object.entries(pricingData.billingNotes).map(([key, note]) => (
+            <li style="color: var(--text-secondary);">
+              <strong style="color: var(--text-primary); text-transform: capitalize;">{key}:</strong> {note}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

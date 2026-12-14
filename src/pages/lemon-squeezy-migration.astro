@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MorCalculator from '../components/MorCalculator.astro';
+import PriceAlertBar from '../components/PriceAlertBar.astro';
+import comparisonsData from '../data/mor-comparisons.json';
+
+const migrationPairs = comparisonsData.pairs.filter((p) => p.isLemonSqueezyMigration);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Lemon Squeezy Shutdown Migration Fee Calculator — MoRMeter',
+  url: 'https://mormeter.com/lemon-squeezy-migration/',
+  description:
+    'Lemon Squeezy processing ends March 31, 2027. Compare your exact net take-home delta when migrating to Paddle, Polar.sh, Creem, or Stripe Managed Payments.'
+};
+---
+
+<BaseLayout
+  title="Lemon Squeezy Shutdown Migration Calculator (2027) — MoRMeter"
+  description="Lemon Squeezy winds down operations March 31, 2027. Compare monthly net take-home across Paddle, Polar.sh, Creem, Dodo Payments, and Stripe Managed Payments."
+  canonicalPath="/lemon-squeezy-migration/"
+  activeNav="migration"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+      <MorCalculator
+        engineBadge="Engine 2 · Lemon Squeezy Migration"
+        heading="Lemon Squeezy Shutdown (March 31, 2027) Migration Cost Calculator"
+        subheading="Following Stripe's acquisition, Lemon Squeezy stopped accepting new signups and ends payment processing on March 31, 2027. Model how much you gain or lose on each replacement MoR."
+        showLemonSqueezyBanner={true}
+        initialPreset={{
+          monthlyGrossUsd: 15000,
+          averageOrderValueUsd: 39,
+          internationalSharePct: 50,
+          fxConversionSharePct: 25,
+          isRecurring: true
+        }}
+      />
+
+      <PriceAlertBar sourcePath="/lemon-squeezy-migration/" />
+    </div>
+  </section>
+
+  <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div>
+        <h2 class="section-title">Top Lemon Squeezy Replacement Paths</h2>
+        <p>Deep-dive migration math across the three fastest-growing MoR alternatives.</p>
+      </div>
+
+      <div class="grid-3">
+        {migrationPairs.map((pair) => (
+          <a href={`/compare/${pair.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span class="badge badge-warn" style="align-self: flex-start;">Migration Path</span>
+              <h3>{pair.title}</h3>
+              <p style="font-size: 0.875rem;">{pair.summary}</p>
+            </div>
+            <span class="field-hint">Compare Migration Fees</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

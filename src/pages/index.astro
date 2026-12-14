@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MorCalculator from '../components/MorCalculator.astro';
+import PriceAlertBar from '../components/PriceAlertBar.astro';
+import pricingData from '../data/mor-pricing.json';
+import comparisonsData from '../data/mor-comparisons.json';
+import scenariosData from '../data/mor-scenarios.json';
+
+const featuredComparisons = comparisonsData.pairs.slice(0, 3);
+const featuredScenarios = scenariosData.scenarios.slice(0, 3);
+const totalGuides = comparisonsData.pairs.length + scenariosData.scenarios.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'MoRMeter',
+      url: 'https://mormeter.com/',
+      description:
+        'True SaaS take-home and Merchant of Record fee calculator across Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.'
+    },
+    {
+      '@type': 'Organization',
+      name: 'MoRMeter',
+      url: 'https://mormeter.com/',
+      logo: 'https://mormeter.com/favicon.svg'
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'MoRMeter Global SaaS MoR & Payment Fee Calculator',
+      url: 'https://mormeter.com/',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      areaServed: 'Worldwide',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD'
+      },
+      description:
+        'Interactive Merchant of Record fee calculator comparing Paddle, Polar.sh tiers, Creem, Dodo Payments, Stripe Managed Payments, and Stripe DIY + Billing + Tax.'
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Why is Stripe 2.9% + $0.30 misleading for global SaaS subscriptions?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Stripe stacks +0.7% for Stripe Billing, +0.5% for Stripe Tax, +1.5% for international cards, +1.0% for FX conversion, and leaves multi-country VAT registration and filing costs on your team.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Which Merchant of Record replaces Lemon Squeezy before March 31, 2027?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'SaaS teams migrating off Lemon Squeezy typically compare Paddle (5.0% + $0.50 with 0% international card markup), Polar.sh (3.4%-5.0% tiers + 1.5% international), Creem (3.9% + $0.40 flat), and Stripe Managed Payments (6.4% + $0.30 effective domestic base).'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'When do flat international MoRs beat +1.5% cross-border surcharge platforms?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Once non-US international card share reaches 50%-75%, zero-surcharge platforms like Creem and Paddle eliminate hundreds of dollars per month in cross-border card fees.'
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title="MoRMeter — Global SaaS Payment & Merchant of Record Fee Calculator"
+  description="Calculate real SaaS net take-home across Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax."
+  canonicalPath="/"
+  activeNav="home"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad" style="border-bottom: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <span class="kpi-label">Platforms Modeled</span>
+          <span class="kpi-value num">{pricingData.platforms.length}</span>
+          <span class="kpi-sub">5 Full MoRs + Stripe DIY</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">Fee Layers Checked</span>
+          <span class="kpi-value num">6</span>
+          <span class="kpi-sub">Base · Intl · FX · Tax · Payout · Dispute</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">SaaS Benchmarks</span>
+          <span class="kpi-value num">{totalGuides}</span>
+          <span class="kpi-sub">Comparisons &amp; MRR presets</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">Rates Verified</span>
+          <span class="kpi-value num">{pricingData.lastVerified.slice(5)}</span>
+          <span class="kpi-sub">{pricingData.lastVerified} schedule</span>
+        </div>
+      </div>
+
+      <h1 class="hero-title" style="max-width: 19ch;">
+        Stop losing margin to hidden international and tax fees.
+      </h1>
+
+      <p class="prose" style="font-size: 1.125rem;">
+        Headline 2.9% or 5% payment rates hide cross-border card markups, currency conversion spreads, subscription billing fees, and global VAT compliance costs. Model exact monthly net take-home in seconds.
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <a href="#mor-workbench" class="btn btn-primary">
+          Calculate Net Take-Home
+        </a>
+        <a href="/lemon-squeezy-migration/" class="btn btn-secondary">
+          Lemon Squeezy Migration Tool
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="mor-workbench" class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="engine-tab-grid" role="tablist" aria-label="Choose Calculator Mode">
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            aria-selected="true"
+            data-mor-tab="global"
+          >
+            1. Global MoR Fee TCO
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            aria-selected="false"
+            data-mor-tab="migration"
+          >
+            2. Lemon Squeezy Migration
+          </button>
+        </div>
+        <span class="field-hint">Zero signup required · Updates net take-home in real time</span>
+      </div>
+
+      <div data-mor-panel="global">
+        <MorCalculator />
+      </div>
+
+      <div data-mor-panel="migration" style="display: none;">
+        <MorCalculator
+          engineBadge="Engine 2 · Lemon Squeezy Migration"
+          heading="Lemon Squeezy Shutdown Migration Cost Calculator"
+          subheading="With Lemon Squeezy ending processing on March 31, 2027, compare your legacy fee drag against Paddle, Polar.sh, Creem, Dodo Payments, and Stripe Managed Payments."
+          showLemonSqueezyBanner={true}
+          initialPreset={{
+            monthlyGrossUsd: 15000,
+            averageOrderValueUsd: 39,
+            internationalSharePct: 50,
+            fxConversionSharePct: 25,
+            isRecurring: true
+          }}
+        />
+      </div>
+
+      <PriceAlertBar sourcePath="/" />
+    </div>
+  </section>
+
+  <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px;">
+        <div>
+          <h2 class="section-title">Head-to-Head MoR Comparisons</h2>
+          <p>Side-by-side 2026 fee schedules across popular global SaaS stacks.</p>
+        </div>
+        <a href="/mor-calculator/" class="btn btn-ghost">View All {totalGuides} Guides</a>
+      </div>
+
+      <div class="grid-3">
+        {featuredComparisons.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span class="field-hint" style="text-transform: uppercase;">Comparison</span>
+              <h3>{c.title}</h3>
+              <p style="font-size: 0.875rem;">{c.summary}</p>
+            </div>
+            <span class="field-hint">Open Fee Comparison</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px;">
+        <div>
+          <h2 class="section-title">SaaS Revenue &amp; Ticket Benchmarks</h2>
+          <p>Pre-configured cost curves from $9 micro-tickets to $100K/mo enterprise SaaS.</p>
+        </div>
+        <a href="/mor-calculator/" class="btn btn-ghost">Explore All Scenarios</a>
+      </div>
+
+      <div class="grid-3">
+        {featuredScenarios.map((sc) => (
+          <a href={`/scenarios/${sc.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span class="badge badge-neutral" style="align-self: flex-start;">{sc.category}</span>
+              <h3>{sc.title}</h3>
+              <p style="font-size: 0.875rem;">{sc.useCaseSummary}</p>
+            </div>
+            <span class="field-hint num">
+              ${sc.preset.monthlyGrossUsd.toLocaleString()}/mo · ${sc.preset.averageOrderValueUsd} AOV · {sc.preset.internationalSharePct}% intl
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var tabs = document.querySelectorAll('[data-mor-tab]');
+    var panels = document.querySelectorAll('[data-mor-panel]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute('data-mor-tab');
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        panels.forEach(function (p) {
+          p.style.display = p.getAttribute('data-mor-panel') === target ? 'block' : 'none';
+        });
+      });
+    });
+  })();
+</script>

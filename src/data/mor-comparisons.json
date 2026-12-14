@@ -1,0 +1,344 @@
+{
+  "pairs": [
+    {
+      "slug": "paddle-vs-polar",
+      "title": "Paddle vs Polar.sh True Fee Comparison (2026)",
+      "metaDescription": "Compare Paddle flat 5% + $0.50 with 0% international card markup against Polar.sh tiered plans (3.4%-5.0% + 1.5% international card surcharge).",
+      "platformAId": "paddle",
+      "platformBId": "polar",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 45,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Paddle charges a predictable 5.0% + $0.50 with zero international card surcharge, while Polar.sh lowers base rates on Pro/Growth/Scale tiers but adds +1.5% on non-US cards.",
+      "faqs": [
+        {
+          "q": "When does Polar.sh become cheaper than Paddle?",
+          "a": "Polar Pro ($20/mo, 3.8% + $0.40) beats Paddle's 5.0% + $0.50 once monthly revenue crosses ~$2,000, provided most buyers pay with US cards. Above 70% international card share, Polar's +1.5% cross-border markup narrows or erases that gap."
+        },
+        {
+          "q": "Do both Paddle and Polar act as a full Merchant of Record?",
+          "a": "Yes. Both platforms handle global VAT, GST, and US state sales tax registration, collection, filing, and remittance as the legal Merchant of Record."
+        },
+        {
+          "q": "Which platform handles higher international card volume better?",
+          "a": "Paddle absorbs international card network markups into its flat 5.0% + $0.50 rate, whereas Polar adds +1.5% on cards issued outside the United States."
+        }
+      ]
+    },
+    {
+      "slug": "paddle-vs-stripe-managed-payments",
+      "title": "Paddle vs Stripe Managed Payments Fee Breakdown",
+      "metaDescription": "Compare Paddle (5% + $0.50 all-in) against Stripe Managed Payments (2.9% + $0.30 card plus 3.5% MoR fee and international/FX surcharges).",
+      "platformAId": "paddle",
+      "platformBId": "stripeManaged",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 25000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 30,
+        "isRecurring": true,
+        "chargebackRatePct": 0.25,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Stripe Managed Payments stacks a 3.5% MoR fee onto Stripe's 2.9% + $0.30 card base (6.4% domestic before international/FX), making Paddle materially cheaper across cross-border SaaS revenue.",
+      "faqs": [
+        {
+          "q": "How much does Stripe Managed Payments actually charge in total fees?",
+          "a": "Stripe Managed Payments layers a 3.5% MoR fee onto standard 2.9% + $0.30 domestic processing (6.4% + $0.30 minimum), plus +1.5% international card and +1.0% currency conversion surcharges where applicable."
+        },
+        {
+          "q": "Why use Paddle instead of Stripe Managed Payments?",
+          "a": "At $25,000/mo with 50% international buyers, Paddle saves hundreds of dollars every month by avoiding stacked 3.5% MoR + 1.5% cross-border + 1.0% FX fees."
+        },
+        {
+          "q": "When does Stripe Managed Payments make sense?",
+          "a": "Teams already deeply integrated into Stripe Checkout and Billing APIs who prioritize native Stripe ecosystem tooling over lowest transaction fee rate."
+        }
+      ]
+    },
+    {
+      "slug": "polar-vs-creem",
+      "title": "Polar.sh vs Creem Merchant of Record Fee Calculator",
+      "metaDescription": "Model Polar.sh tiered MoR rates (+1.5% international card fee) versus Creem 3.9% + $0.40 flat global pricing for AI and indie SaaS.",
+      "platformAId": "polar",
+      "platformBId": "creem",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 12000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 55,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Creem keeps a flat 3.9% + $0.40 with zero extra international card surcharge, while Polar.sh rewards domestic-heavy volume through paid tier discounts.",
+      "faqs": [
+        {
+          "q": "Does Creem charge extra for non-US international cards?",
+          "a": "No. Creem bundles international card processing into its standard 3.9% + $0.40 rate, whereas Polar adds +1.5% on non-US cards."
+        },
+        {
+          "q": "How do payout fees compare between Polar and Creem?",
+          "a": "Polar passes through Stripe Connect payout costs with zero added markup locally, while Creem bank payouts carry a 1% ($7 minimum) transfer fee when withdrawing."
+        },
+        {
+          "q": "Which wins at $12,000/mo with 55% international buyers?",
+          "a": "With 55% non-US cards and local payout assumptions, Creem avoids the +1.5% cross-border markup and typically yields lower total fee drag."
+        }
+      ]
+    },
+    {
+      "slug": "stripe-vs-paddle",
+      "title": "Stripe DIY (Billing + Tax) vs Paddle MoR Total Cost",
+      "metaDescription": "Compare Stripe 2.9% + $0.30 plus Billing (0.7%), Tax (0.5%), cross-border FX, and global VAT compliance overhead against Paddle 5% + $0.50.",
+      "platformAId": "stripeDiy",
+      "platformBId": "paddle",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 30,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Stripe's headline 2.9% rarely reflects recurring international SaaS cost once Billing (+0.7%), Tax (+0.5%), +1.5% foreign cards, +1.0% FX, and tax-filing CPA retainers are counted.",
+      "faqs": [
+        {
+          "q": "What fees are missing from Stripe's 2.9% + $0.30 headline?",
+          "a": "Recurring SaaS adds +0.7% for Stripe Billing, +0.5% for Stripe Tax, +1.5% for non-US cards, +1.0% for currency conversion, plus external sales-tax registration and filing costs across every nexus."
+        },
+        {
+          "q": "At what MRR does Stripe DIY beat Paddle on pure fee cost?",
+          "a": "Once monthly revenue exceeds ~$50,000–$80,000/mo with high domestic US buyer concentration, Stripe DIY's lower base rate outweighs fixed CPA/tax-filing overhead."
+        },
+        {
+          "q": "Does Stripe DIY file VAT returns for you?",
+          "a": "Stripe Tax calculates rates and generates reports, but under Stripe's processor model you remain legally responsible for registering and remitting taxes unless you adopt Stripe Managed Payments or hire tax compliance services."
+        }
+      ]
+    },
+    {
+      "slug": "paddle-vs-dodo-payments",
+      "title": "Paddle vs Dodo Payments MoR Fee Comparison",
+      "metaDescription": "Compare Paddle 5% + $0.50 flat versus Dodo Payments 4.0% + $0.40 base plus international (+1.5%), subscription (+0.5%), and $30 dispute fees.",
+      "platformAId": "paddle",
+      "platformBId": "dodo",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 10000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.25,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Dodo starts lower at 4.0% + $0.40, but recurring billing (+0.5%), international cards (+1.5%), and $30 dispute fees close the gap quickly on global subscriptions.",
+      "faqs": [
+        {
+          "q": "How do Dodo Payments modular surcharges add up?",
+          "a": "A recurring SaaS subscription paid on an international card incurs 4.0% + $0.40 base plus +0.5% subscription fee plus +1.5% international card fee (6.0% + $0.40 effective on foreign renewals)."
+        },
+        {
+          "q": "What is the chargeback dispute fee on Dodo vs Paddle?",
+          "a": "Dodo charges $30 per dispute compared to Paddle's $15 per dispute fee."
+        },
+        {
+          "q": "When is Dodo Payments cheaper than Paddle?",
+          "a": "One-time digital product sales to US domestic cardholders save 1% + $0.10 per order on Dodo compared to Paddle."
+        }
+      ]
+    },
+    {
+      "slug": "stripe-managed-payments-vs-stripe-diy",
+      "title": "Stripe Managed Payments (MoR) vs Stripe DIY Fee Break-Even",
+      "metaDescription": "Compare paying Stripe's +3.5% Managed Payments MoR surcharge versus managing global VAT/sales tax compliance yourself on standard Stripe Billing + Tax.",
+      "platformAId": "stripeManaged",
+      "platformBId": "stripeDiy",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 20000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 350,
+        "payoutMode": "local"
+      },
+      "summary": "At small revenue, the 3.5% MoR fee can cost less than multi-country tax filing software and accountants; at scale, DIY tax automation becomes far cheaper.",
+      "faqs": [
+        {
+          "q": "What is the exact fee difference between Stripe Managed Payments and Stripe DIY?",
+          "a": "Stripe Managed Payments charges 3.5% on top of card processing to act as MoR, whereas Stripe DIY charges +0.7% Billing and +0.5% Tax while leaving filing liabilities and CPA retainers on you."
+        },
+        {
+          "q": "When does Stripe DIY surpass Stripe Managed Payments?",
+          "a": "Assuming $350/mo external tax-filing overhead, DIY becomes cheaper once the 2.3% incremental fee delta on Managed Payments exceeds $350/mo (~$15,200 MRR)."
+        },
+        {
+          "q": "Do both include chargeback handling?",
+          "a": "Both charge $15 per dispute, though under Stripe Managed Payments Stripe absorbs legal MoR merchant liability rather than your entity."
+        }
+      ]
+    },
+    {
+      "slug": "creem-vs-dodo-payments",
+      "title": "Creem vs Dodo Payments Fee & Payout Comparison",
+      "metaDescription": "Compare Creem (3.9% + $0.40 flat, 0% intl card fee) against Dodo Payments (4.0% + $0.40 base + 1.5% intl + 0.5% subscription fee).",
+      "platformAId": "creem",
+      "platformBId": "dodo",
+      "isLemonSqueezyMigration": false,
+      "preset": {
+        "monthlyGrossUsd": 8000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Creem's 3.9% + $0.40 flat rate avoids both Dodo's +1.5% cross-border surcharge and +0.5% subscription fee, leaving only Creem's payout transfer fee when withdrawing.",
+      "faqs": [
+        {
+          "q": "Why does Creem beat Dodo Payments on recurring global SaaS?",
+          "a": "Creem keeps 3.9% + $0.40 across domestic and foreign subscription renewals, while Dodo stacks +0.5% subscription billing and +1.5% foreign card fees."
+        },
+        {
+          "q": "What payout fees apply on Creem?",
+          "a": "Creem applies a 1% ($7 minimum) bank transfer fee on international payout withdrawals."
+        },
+        {
+          "q": "Which has lower chargeback penalties?",
+          "a": "Creem charges $15 per dispute versus $30 per dispute on Dodo Payments."
+        }
+      ]
+    },
+    {
+      "slug": "lemon-squeezy-vs-paddle",
+      "title": "Lemon Squeezy Shutdown: Migrating to Paddle Cost Calculator",
+      "metaDescription": "Lemon Squeezy ends processing March 31, 2027. Calculate your monthly fee change when migrating Lemon Squeezy SaaS billing to Paddle MoR.",
+      "platformAId": "paddle",
+      "platformBId": "stripeManaged",
+      "isLemonSqueezyMigration": true,
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.25,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "With Lemon Squeezy sunsetting March 31, 2027, moving to Paddle eliminates Lemon Squeezy's old +1.5% international and +0.5% subscription surcharges while remaining on a flat 5.0% + $0.50 MoR.",
+      "faqs": [
+        {
+          "q": "Why are Lemon Squeezy merchants migrating in 2026–2027?",
+          "a": "Following Stripe's acquisition, Lemon Squeezy closed new signups in November 2026 and is winding down processing through March 31, 2027."
+        },
+        {
+          "q": "Does Paddle cost less than legacy Lemon Squeezy fees?",
+          "a": "Yes. Both share a 5.0% + $0.50 base, but Paddle omits Lemon Squeezy's extra +1.5% foreign card and +0.5% subscription surcharges."
+        },
+        {
+          "q": "How does Paddle compare against Stripe Managed Payments for Lemon Squeezy alumni?",
+          "a": "Paddle's flat 5.0% + $0.50 beats Stripe Managed Payments' 6.4% + $0.30 domestic (and higher international) rate across virtually all SaaS price points."
+        }
+      ]
+    },
+    {
+      "slug": "lemon-squeezy-vs-polar",
+      "title": "Migrating From Lemon Squeezy to Polar.sh: Fee Comparison",
+      "metaDescription": "Compare legacy Lemon Squeezy MoR fees against Polar.sh Starter, Pro, Growth, and Scale tiers before the March 31, 2027 sunset.",
+      "platformAId": "polar",
+      "platformBId": "paddle",
+      "isLemonSqueezyMigration": true,
+      "preset": {
+        "monthlyGrossUsd": 10000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 35,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "For developer-focused products migrating off Lemon Squeezy with $10K MRR, Polar Pro ($20/mo at 3.8% + $0.40) drops effective MoR fees noticeably below Lemon Squeezy's legacy stack.",
+      "faqs": [
+        {
+          "q": "How much does Polar save compared to Lemon Squeezy at $10,000 MRR?",
+          "a": "Moving from Lemon Squeezy's stacked international/subscription fees to Polar Pro ($20/mo + 3.8% + $0.40) typically cuts total MoR fees by over $100/mo ($1,200+/yr)."
+        },
+        {
+          "q": "Which Polar plan matches $10K MRR automatically?",
+          "a": "At $10,000/mo and $29 AOV, Polar Pro ($20/mo, 3.8% + $0.40) is cheaper than Polar Growth ($100/mo) until monthly volume passes ~$21K–$25K."
+        },
+        {
+          "q": "Does Polar charge extra for EU/UK international buyers?",
+          "a": "Yes—Polar adds +1.5% on non-US cards, so measure your actual non-US card percentage in the slider above."
+        }
+      ]
+    },
+    {
+      "slug": "lemon-squeezy-vs-creem",
+      "title": "Lemon Squeezy vs Creem Migration Cost Breakdown",
+      "metaDescription": "Calculate savings when migrating indie SaaS subscriptions off Lemon Squeezy (sunsetting March 31, 2027) onto Creem 3.9% + $0.40 flat MoR.",
+      "platformAId": "creem",
+      "platformBId": "paddle",
+      "isLemonSqueezyMigration": true,
+      "preset": {
+        "monthlyGrossUsd": 8000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 55,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "summary": "Creem drops base MoR fees to 3.9% + $0.40 with zero cross-border card surcharge, offering an immediate margin lift for global founders leaving Lemon Squeezy.",
+      "faqs": [
+        {
+          "q": "Why compare Creem when migrating off Lemon Squeezy?",
+          "a": "Creem has $0 monthly fee and zero international card surcharge at 3.9% + $0.40, closely matching Lemon Squeezy's no-code webhook ergonomics at a lower headline take rate."
+        },
+        {
+          "q": "Are Creem payout transfer fees included in MoRMeter?",
+          "a": "When you toggle international payout withdrawals under Advanced Settings, MoRMeter automatically models Creem's 1% ($7 min) payout fee."
+        },
+        {
+          "q": "Does Creem support recurring SaaS and usage metering?",
+          "a": "Yes. Subscriptions, license keys, and credit-wallet usage billing are bundled natively into Creem's base rate."
+        }
+      ]
+    }
+  ]
+}

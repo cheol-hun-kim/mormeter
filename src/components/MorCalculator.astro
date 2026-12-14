@@ -1,0 +1,938 @@
+---
+import pricingData from '../data/mor-pricing.json';
+import {
+  calculateMorCosts,
+  type MorPlatformId,
+  type MorWorkloadInput
+} from '../lib/calc-mor';
+import { resolvePartner, getDisclosureText, type PartnerKey } from '../lib/affiliates';
+import { formatUsd, formatPct, formatNumber } from '../lib/format';
+
+export interface Props {
+  initialPreset?: Partial<MorWorkloadInput>;
+  heading?: string;
+  subheading?: string;
+  showLemonSqueezyBanner?: boolean;
+  engineBadge?: string;
+  focusPlatformA?: MorPlatformId;
+  focusPlatformB?: MorPlatformId;
+}
+
+const {
+  initialPreset = {},
+  heading = 'Global SaaS Payment & Merchant of Record Fee Calculator',
+  subheading = 'Measure real net take-home across Paddle, Polar.sh tiers, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.',
+  showLemonSqueezyBanner = false,
+  engineBadge = 'Engine 1 · Global MoR TCO',
+  focusPlatformA,
+  focusPlatformB
+} = Astro.props;
+
+const mergedInput: Partial<MorWorkloadInput> = {
+  monthlyGrossUsd: 15000,
+  averageOrderValueUsd: 49,
+  internationalSharePct: 45,
+  fxConversionSharePct: 25,
+  isRecurring: true,
+  chargebackRatePct: 0.2,
+  includeDiyTaxOverhead: true,
+  diyTaxOverheadMonthlyUsd: 250,
+  payoutMode: 'local',
+  ...initialPreset
+};
+
+const initialSummary = calculateMorCosts(mergedInput);
+const maxChartMonthly = Math.max(
+  1,
+  ...initialSummary.results.map((r) => r.totalFeesMonthlyUsd)
+);
+
+const partners = {
+  paddle: resolvePartner('paddle'),
+  polar: resolvePartner('polar'),
+  creem: resolvePartner('creem'),
+  dodo: resolvePartner('dodo'),
+  stripeManaged: resolvePartner('stripeManaged'),
+  stripeDiy: resolvePartner('stripeDiy')
+};
+
+const disclosureText = getDisclosureText();
+const instanceId = `mor-calc-${Math.random().toString(36).slice(2, 8)}`;
+
+const topMorPartners = initialSummary.results
+  .filter((r) => r.isMor && ['paddle', 'polar', 'creem', 'dodo'].includes(r.partnerKey))
+  .slice(0, 3)
+  .map((r) => partners[r.partnerKey as PartnerKey]);
+
+const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyUsd;
+---
+
+<section
+  class="mor-calc-root"
+  id={instanceId}
+  data-initial={JSON.stringify(initialSummary.input)}
+  data-ls-banner={showLemonSqueezyBanner ? '1' : '0'}
+  data-focus-a={focusPlatformA || ''}
+  data-focus-b={focusPlatformB || ''}
+>
+  <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <span class="badge badge-neutral">{engineBadge}</span>
+      <span class="badge badge-save">Rates Verified {initialSummary.lastVerified}</span>
+      {showLemonSqueezyBanner && (
+        <span class="badge badge-warn">
+          Lemon Squeezy Sunset: {pricingData.lemonSqueezySunsetDate}
+        </span>
+      )}
+    </div>
+    <h2 class="section-title">{heading}</h2>
+    <p class="prose">{subheading}</p>
+  </div>
+
+  <div class="split-38-62">
+    <!-- Left 38%: Progressive Disclosure Controls -->
+    <div class="surface-card sticky-panel" style="display: flex; flex-direction: column; gap: 18px;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <span class="field-label">Quick Revenue Presets</span>
+        <div class="preset-grid-2">
+          <button type="button" class="chip-btn" data-preset="micro">$2K Micro-SaaS</button>
+          <button type="button" class="chip-btn" data-preset="indie">$15K Indie SaaS</button>
+          <button type="button" class="chip-btn" data-preset="b2b">$50K Global B2B</button>
+          <button type="button" class="chip-btn" data-preset="scale">$150K Scale-Up</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for={`${instanceId}-gross`}>Monthly Gross Revenue</label>
+          <span class="field-hint num" data-out="tx-count-hint">
+            {formatNumber(initialSummary.transactionsPerMonth)} tx/mo
+          </span>
+        </div>
+        <input
+          id={`${instanceId}-gross`}
+          type="number"
+          min="100"
+          max="50000000"
+          step="500"
+          value={initialSummary.input.monthlyGrossUsd}
+          class="input-control num"
+          data-field="monthlyGrossUsd"
+        />
+        <input
+          type="range"
+          min="500"
+          max="200000"
+          step="500"
+          value={Math.min(200000, initialSummary.input.monthlyGrossUsd)}
+          class="range-control"
+          aria-label="Monthly gross revenue slider"
+          data-slider="monthlyGrossUsd"
+        />
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for={`${instanceId}-aov`}>Average Order Value (USD)</label>
+          <span class="field-hint num" data-out="aov-hint">
+            {formatUsd(initialSummary.input.averageOrderValueUsd)}
+          </span>
+        </div>
+        <input
+          id={`${instanceId}-aov`}
+          type="number"
+          min="1"
+          max="100000"
+          step="1"
+          value={initialSummary.input.averageOrderValueUsd}
+          class="input-control num"
+          data-field="averageOrderValueUsd"
+        />
+        <input
+          type="range"
+          min="5"
+          max="500"
+          step="1"
+          value={Math.min(500, Math.round(initialSummary.input.averageOrderValueUsd))}
+          class="range-control"
+          aria-label="Average order value slider"
+          data-slider="averageOrderValueUsd"
+        />
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for={`${instanceId}-intl`}>Non-US International Card Share</label>
+          <span class="field-hint num" data-out="intl-label">
+            {initialSummary.input.internationalSharePct}%
+          </span>
+        </div>
+        <input
+          id={`${instanceId}-intl`}
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={initialSummary.input.internationalSharePct}
+          class="range-control"
+          data-field="internationalSharePct"
+        />
+      </div>
+
+      <details
+        class="advanced-drawer"
+        open={initialSummary.input.payoutMode === 'international' || !initialSummary.input.isRecurring}
+      >
+        <summary>
+          <span>Advanced Settings (FX, Disputes, Payout &amp; CPA)</span>
+          <svg
+            class="advanced-drawer-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="advanced-drawer-body">
+          <div class="field-group">
+            <span class="field-label">Checkout Type</span>
+            <div class="tab-group" role="tablist" aria-label="Checkout Type">
+              <button
+                type="button"
+                role="tab"
+                class="tab-btn"
+                aria-selected={initialSummary.input.isRecurring ? 'true' : 'false'}
+                data-recurring="1"
+              >
+                Recurring SaaS
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="tab-btn"
+                aria-selected={!initialSummary.input.isRecurring ? 'true' : 'false'}
+                data-recurring="0"
+              >
+                One-Time Pack
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label class="field-label" for={`${instanceId}-fx`}>FX Currency Conversion Share</label>
+              <span class="field-hint num" data-out="fx-label">
+                {initialSummary.input.fxConversionSharePct}%
+              </span>
+            </div>
+            <input
+              id={`${instanceId}-fx`}
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={initialSummary.input.fxConversionSharePct}
+              class="range-control"
+              data-field="fxConversionSharePct"
+            />
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="field-group">
+              <label class="field-hint" for={`${instanceId}-dispute`}>Dispute Rate (%)</label>
+              <input
+                id={`${instanceId}-dispute`}
+                type="number"
+                min="0"
+                max="5"
+                step="0.05"
+                value={initialSummary.input.chargebackRatePct}
+                class="input-control num"
+                data-field="chargebackRatePct"
+              />
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for={`${instanceId}-payout`}>Bank Payout Method</label>
+              <select id={`${instanceId}-payout`} class="select-control" data-field="payoutMode">
+                <option value="local" selected={initialSummary.input.payoutMode === 'local'}>
+                  Local ACH / SEPA ($0)
+                </option>
+                <option
+                  value="international"
+                  selected={initialSummary.input.payoutMode === 'international'}
+                >
+                  Intl SWIFT / FX (1%–1.5%)
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                checked={initialSummary.input.includeDiyTaxOverhead}
+                data-field="includeDiyTaxOverhead"
+              />
+              <span style="font-size: 0.875rem; font-weight: 600;">
+                Include Multi-Country Tax CPA Overhead for Stripe DIY
+              </span>
+            </label>
+            <div
+              class="field-group"
+              data-tax-box
+              style={`display: ${initialSummary.input.includeDiyTaxOverhead ? 'flex' : 'none'};`}
+            >
+              <label class="field-hint" for={`${instanceId}-cpa`}>
+                Monthly Tax Filing / Software Cost (USD)
+              </label>
+              <input
+                id={`${instanceId}-cpa`}
+                type="number"
+                min="0"
+                max="10000"
+                step="50"
+                value={initialSummary.input.diyTaxOverheadMonthlyUsd}
+                class="input-control num"
+                data-field="diyTaxOverheadMonthlyUsd"
+              />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="grid-2" style="gap: 8px;">
+        <button type="button" class="btn btn-secondary" data-action="share">
+          Copy Share Link
+        </button>
+        <button type="button" class="btn btn-ghost" data-action="export-csv">
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Right 62%: Net Take-Home Verdict, Scaling Curve, Stacked Bars & Breakdown Table -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <!-- Verdict Banner -->
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <span class="field-hint" style="text-transform: uppercase; letter-spacing: 0.04em;">
+              {showLemonSqueezyBanner ? 'Best Lemon Squeezy Alternative' : 'Lowest-Fee Full MoR'}
+            </span>
+            <h3 style="font-size: 1.375rem; margin-top: 4px;" data-out="verdict-headline">
+              {initialSummary.bestMorWinner.name}: {formatUsd(initialSummary.bestMorWinner.netTakeHomeMonthlyUsd)}/mo net
+            </h3>
+          </div>
+          <span class="badge badge-save num" data-out="verdict-badge">
+            {showLemonSqueezyBanner
+              ? lsSavingsBest >= 0
+                ? `Save ${formatUsd(lsSavingsBest * 12)}/yr vs Lemon Squeezy`
+                : `Within ${formatUsd(Math.abs(lsSavingsBest))}/mo of Lemon Squeezy`
+              : `Save ${formatUsd(initialSummary.bestMorWinner.annualSavingsVsWorstUsd)}/yr vs highest`}
+          </span>
+        </div>
+
+        <p data-out="verdict-detail" style="font-size: 0.875rem;">
+          Effective total fee drag: {formatPct(initialSummary.bestMorWinner.effectiveRatePct)} ({formatUsd(initialSummary.bestMorWinner.totalFeesMonthlyUsd)}/mo on {formatUsd(initialSummary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges {formatPct(initialSummary.lemonSqueezyBaseline.effectiveRatePct)} ({formatUsd(initialSummary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).
+        </p>
+      </div>
+
+      <!-- Plausible-style Effective Fee Rate Scaling Curve -->
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+          <h3>Effective Fee Rate by Monthly Revenue ($1K–$200K)</h3>
+          <div class="chart-legend" aria-label="Scaling curve legend">
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-1);"></span>Creem</span>
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-3);"></span>Polar.sh (Auto-Tier)</span>
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-5);"></span>Paddle</span>
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-2);"></span>Stripe DIY</span>
+          </div>
+        </div>
+        <div data-out="mrr-curve" style="width: 100%; min-height: 190px;"></div>
+      </div>
+
+      <!-- Stacked Fee Breakdown Bars -->
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+          <h3>Monthly Total Fee Stack</h3>
+          <div class="chart-legend" aria-label="Stacked fee bar legend">
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-1);"></span>Base &amp; MoR Fee</span>
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-5);"></span>Intl &amp; FX Surcharge</span>
+            <span class="chart-legend-item"><span class="chart-swatch" style="background: var(--chart-2);"></span>Fixed / Tax Ops / Disputes</span>
+          </div>
+        </div>
+
+        <div data-out="stacked-bars" style="display: flex; flex-direction: column; gap: 14px;">
+          {initialSummary.results.map((r) => {
+            const totalW = Math.max(8, Math.round((r.totalFeesMonthlyUsd / maxChartMonthly) * 400));
+            const baseW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.baseAndMorFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
+            const intlW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.intlAndFxFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
+            const otherW = Math.max(0, totalW - baseW - intlW);
+            return (
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 0.875rem;">
+                  <span style="font-weight: 600;">
+                    {r.name} ({r.recommendedTier} · {formatPct(r.effectiveRatePct)})
+                  </span>
+                  <span class="num" style="font-weight: 700;">
+                    {formatUsd(r.totalFeesMonthlyUsd)}/mo fees
+                  </span>
+                </div>
+                <svg
+                  width="100%"
+                  height="16"
+                  viewBox="0 0 400 16"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={`${r.name} monthly fees ${formatUsd(r.totalFeesMonthlyUsd)}`}
+                >
+                  <rect x="0" y="0" width="400" height="16" rx="4" fill="var(--bg-tertiary)" />
+                  <rect x="0" y="0" width={baseW} height="16" fill="var(--chart-1)" />
+                  <rect x={baseW} y="0" width={intlW} height="16" fill="var(--chart-5)" />
+                  <rect x={baseW + intlW} y="0" width={otherW} height="16" fill="var(--chart-2)" />
+                </svg>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Detailed Fee Table -->
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Role / Plan</th>
+              <th class="right">Intl + FX</th>
+              <th class="right">Effective %</th>
+              <th class="right">Total Fees</th>
+              <th class="right">Net Take-Home</th>
+            </tr>
+          </thead>
+          <tbody data-out="results-tbody">
+            {initialSummary.results.map((r) => (
+              <tr>
+                <td>
+                  <strong>{r.name}</strong>
+                  <div class="field-hint">{r.summary}</div>
+                </td>
+                <td>
+                  <span>{r.role}</span>
+                  <div class="field-hint">{r.recommendedTier}</div>
+                </td>
+                <td class="right num">{formatUsd(r.intlAndFxFeeUsd)}</td>
+                <td class="right num">{formatPct(r.effectiveRatePct)}</td>
+                <td class="right num">{formatUsd(r.totalFeesMonthlyUsd)}</td>
+                <td class="right num">
+                  <strong>{formatUsd(r.netTakeHomeMonthlyUsd)}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Partner CTA Cards -->
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="grid-3">
+          {topMorPartners.map((partner) => (
+            <a
+              href={partner.url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="surface-card"
+              data-partner-click={partner.key}
+              style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;"
+            >
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <span class="badge badge-neutral" style="align-self: flex-start;">
+                  {partner.badge}
+                </span>
+                <h3>{partner.name}</h3>
+                <span class="field-hint">{partner.commissionModel}</span>
+              </div>
+              <span class="btn btn-primary" style="width: 100%;">
+                {partner.ctaLabel}
+              </span>
+            </a>
+          ))}
+        </div>
+        <p class="field-hint">{disclosureText}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { calculateMorCosts, type MorWorkloadInput } from '../lib/calc-mor';
+  import { formatUsd, formatPct, formatNumber } from '../lib/format';
+
+  function initMorCalculator(root: HTMLElement) {
+    const initialRaw = JSON.parse(root.dataset.initial || '{}') as MorWorkloadInput;
+    const isLsBanner = root.dataset.lsBanner === '1';
+
+    const state: MorWorkloadInput = { ...initialRaw };
+
+    // Hydrate from URL query params
+    const params = new URLSearchParams(window.location.search);
+    const numParam = (k: string) => {
+      const raw = params.get(k);
+      if (raw === null || raw.trim() === '') return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    };
+    if (numParam('gross') !== null) state.monthlyGrossUsd = numParam('gross')!;
+    if (numParam('aov') !== null) state.averageOrderValueUsd = numParam('aov')!;
+    if (numParam('intl') !== null) state.internationalSharePct = numParam('intl')!;
+    if (numParam('fx') !== null) state.fxConversionSharePct = numParam('fx')!;
+    if (params.has('rec')) state.isRecurring = params.get('rec') !== '0';
+    if (numParam('disp') !== null) state.chargebackRatePct = numParam('disp')!;
+    if (params.has('cpa')) state.includeDiyTaxOverhead = params.get('cpa') !== '0';
+    if (params.get('payout') === 'international' || params.get('payout') === 'local') {
+      state.payoutMode = params.get('payout') as 'international' | 'local';
+    }
+
+    const grossIn = root.querySelector<HTMLInputElement>('[data-field="monthlyGrossUsd"]');
+    const grossSlider = root.querySelector<HTMLInputElement>('[data-slider="monthlyGrossUsd"]');
+    const aovIn = root.querySelector<HTMLInputElement>('[data-field="averageOrderValueUsd"]');
+    const aovSlider = root.querySelector<HTMLInputElement>('[data-slider="averageOrderValueUsd"]');
+    const intlSlider = root.querySelector<HTMLInputElement>('[data-field="internationalSharePct"]');
+    const fxSlider = root.querySelector<HTMLInputElement>('[data-field="fxConversionSharePct"]');
+    const disputeIn = root.querySelector<HTMLInputElement>('[data-field="chargebackRatePct"]');
+    const payoutSel = root.querySelector<HTMLSelectElement>('[data-field="payoutMode"]');
+    const taxCheck = root.querySelector<HTMLInputElement>('[data-field="includeDiyTaxOverhead"]');
+    const taxBox = root.querySelector<HTMLElement>('[data-tax-box]');
+    const cpaIn = root.querySelector<HTMLInputElement>('[data-field="diyTaxOverheadMonthlyUsd"]');
+
+    const txHintEl = root.querySelector<HTMLElement>('[data-out="tx-count-hint"]');
+    const aovHintEl = root.querySelector<HTMLElement>('[data-out="aov-hint"]');
+    const intlLabelEl = root.querySelector<HTMLElement>('[data-out="intl-label"]');
+    const fxLabelEl = root.querySelector<HTMLElement>('[data-out="fx-label"]');
+    const headlineEl = root.querySelector<HTMLElement>('[data-out="verdict-headline"]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-out="verdict-badge"]');
+    const detailEl = root.querySelector<HTMLElement>('[data-out="verdict-detail"]');
+    const curveEl = root.querySelector<HTMLElement>('[data-out="mrr-curve"]');
+    const stackedEl = root.querySelector<HTMLElement>('[data-out="stacked-bars"]');
+    const tbodyEl = root.querySelector<HTMLElement>('[data-out="results-tbody"]');
+
+    function syncInputs() {
+      if (grossIn) grossIn.value = String(state.monthlyGrossUsd);
+      if (grossSlider) grossSlider.value = String(Math.min(200000, state.monthlyGrossUsd));
+      if (aovIn) aovIn.value = String(state.averageOrderValueUsd);
+      if (aovSlider) aovSlider.value = String(Math.min(500, Math.round(state.averageOrderValueUsd)));
+      if (intlSlider) intlSlider.value = String(state.internationalSharePct);
+      if (fxSlider) fxSlider.value = String(state.fxConversionSharePct);
+      if (disputeIn) disputeIn.value = String(state.chargebackRatePct);
+      if (payoutSel) payoutSel.value = state.payoutMode;
+      if (taxCheck) taxCheck.checked = state.includeDiyTaxOverhead;
+      if (taxBox) taxBox.style.display = state.includeDiyTaxOverhead ? 'flex' : 'none';
+      if (cpaIn) cpaIn.value = String(state.diyTaxOverheadMonthlyUsd);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-recurring]').forEach((btn) => {
+        const active = (btn.dataset.recurring === '1') === state.isRecurring;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    function renderCurve(summary: ReturnType<typeof calculateMorCosts>) {
+      if (!curveEl) return;
+      curveEl.replaceChildren();
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const W = 580;
+      const H = 188;
+      const padL = 44;
+      const padR = 16;
+      const padT = 16;
+      const padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xStops = [1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 150000, 200000];
+      const maxX = 200000;
+      const seriesIds = ['creem', 'polar', 'paddle', 'stripeDiy'] as const;
+      const colorById: Record<string, string> = {
+        creem: 'var(--chart-1)',
+        polar: 'var(--chart-3)',
+        paddle: 'var(--chart-5)',
+        stripeDiy: 'var(--chart-2)'
+      };
+
+      const ptsById: Record<string, Array<{ x: number; y: number }>> = {
+        creem: [],
+        polar: [],
+        paddle: [],
+        stripeDiy: []
+      };
+
+      let minY = 100;
+      let maxY = 0;
+
+      for (const mrr of xStops) {
+        const s = calculateMorCosts({ ...state, monthlyGrossUsd: mrr });
+        for (const id of seriesIds) {
+          const found = s.results.find((r) => r.id === id);
+          const pct = found ? found.effectiveRatePct : 0;
+          ptsById[id].push({ x: mrr, y: pct });
+          if (pct < minY) minY = pct;
+          if (pct > maxY) maxY = pct;
+        }
+      }
+
+      const yLow = Math.max(0, Math.floor(minY - 0.5));
+      const yHigh = Math.ceil(Math.max(yLow + 2, maxY + 0.5));
+      const toX = (mrr: number) => padL + (Math.min(maxX, mrr) / maxX) * plotW;
+      const toY = (pct: number) => padT + plotH - ((pct - yLow) / (yHigh - yLow)) * plotH;
+
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Effective fee percentage across $1K to $200K monthly revenue');
+      svg.style.display = 'block';
+      svg.style.height = 'auto';
+
+      for (let g = 0; g <= 3; g++) {
+        const yVal = yLow + ((yHigh - yLow) / 3) * g;
+        const yPos = toY(yVal);
+        const grid = document.createElementNS(svgNS, 'line');
+        grid.setAttribute('x1', String(padL));
+        grid.setAttribute('x2', String(W - padR));
+        grid.setAttribute('y1', yPos.toFixed(1));
+        grid.setAttribute('y2', yPos.toFixed(1));
+        grid.setAttribute('stroke', 'var(--border-subtle)');
+        grid.setAttribute('stroke-width', '1');
+        svg.appendChild(grid);
+
+        const lbl = document.createElementNS(svgNS, 'text');
+        lbl.setAttribute('x', String(padL - 8));
+        lbl.setAttribute('y', (yPos + 4).toFixed(1));
+        lbl.setAttribute('text-anchor', 'end');
+        lbl.setAttribute('fill', 'var(--text-muted)');
+        lbl.setAttribute('font-size', '10');
+        lbl.textContent = `${yVal.toFixed(1)}%`;
+        svg.appendChild(lbl);
+      }
+
+      for (const id of ['stripeDiy', 'paddle', 'polar', 'creem'] as const) {
+        const path = document.createElementNS(svgNS, 'polyline');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', colorById[id]);
+        path.setAttribute('stroke-width', '2.5');
+        path.setAttribute(
+          'points',
+          ptsById[id].map((p) => `${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' ')
+        );
+        svg.appendChild(path);
+      }
+
+      const curX = toX(summary.input.monthlyGrossUsd);
+      const marker = document.createElementNS(svgNS, 'line');
+      marker.setAttribute('x1', curX.toFixed(1));
+      marker.setAttribute('x2', curX.toFixed(1));
+      marker.setAttribute('y1', String(padT));
+      marker.setAttribute('y2', String(H - padB));
+      marker.setAttribute('stroke', 'var(--chart-1)');
+      marker.setAttribute('stroke-dasharray', '4 3');
+      marker.setAttribute('stroke-width', '1.5');
+      svg.appendChild(marker);
+
+      const xLblData: Array<[number, string, string]> = [
+        [padL, 'start', '$1K/mo'],
+        [padL + plotW / 2, 'middle', '$100K/mo'],
+        [W - padR, 'end', '$200K/mo']
+      ];
+      for (const [xPos, anchor, text] of xLblData) {
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', String(xPos));
+        t.setAttribute('y', String(H - 8));
+        t.setAttribute('text-anchor', anchor);
+        t.setAttribute('fill', 'var(--text-muted)');
+        t.setAttribute('font-size', '10');
+        t.textContent = text;
+        svg.appendChild(t);
+      }
+
+      curveEl.appendChild(svg);
+    }
+
+    function render() {
+      const summary = calculateMorCosts(state);
+      const bestMor = summary.bestMorWinner;
+      const lsDelta = bestMor.savingsVsLemonSqueezyMonthlyUsd;
+
+      if (txHintEl) txHintEl.textContent = `${formatNumber(summary.transactionsPerMonth)} tx/mo`;
+      if (aovHintEl) aovHintEl.textContent = formatUsd(summary.input.averageOrderValueUsd);
+      if (intlLabelEl) intlLabelEl.textContent = `${summary.input.internationalSharePct}%`;
+      if (fxLabelEl) fxLabelEl.textContent = `${summary.input.fxConversionSharePct}%`;
+
+      if (headlineEl) {
+        headlineEl.textContent = `${bestMor.name}: ${formatUsd(bestMor.netTakeHomeMonthlyUsd)}/mo net`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = isLsBanner
+          ? lsDelta >= 0
+            ? `Save ${formatUsd(lsDelta * 12)}/yr vs Lemon Squeezy`
+            : `Within ${formatUsd(Math.abs(lsDelta))}/mo of Lemon Squeezy`
+          : `Save ${formatUsd(bestMor.annualSavingsVsWorstUsd)}/yr vs highest`;
+      }
+      if (detailEl) {
+        detailEl.textContent = `Effective total fee drag: ${formatPct(bestMor.effectiveRatePct)} (${formatUsd(bestMor.totalFeesMonthlyUsd)}/mo on ${formatUsd(summary.input.monthlyGrossUsd)} gross). Legacy Lemon Squeezy charges ${formatPct(summary.lemonSqueezyBaseline.effectiveRatePct)} (${formatUsd(summary.lemonSqueezyBaseline.totalFeesMonthlyUsd)}/mo).`;
+      }
+
+      renderCurve(summary);
+
+      if (stackedEl) {
+        stackedEl.replaceChildren();
+        const maxMonthly = Math.max(1, ...summary.results.map((r) => r.totalFeesMonthlyUsd));
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        summary.results.forEach((r) => {
+          const wrap = document.createElement('div');
+          wrap.style.display = 'flex';
+          wrap.style.flexDirection = 'column';
+          wrap.style.gap = '6px';
+
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.justifyContent = 'space-between';
+          top.style.gap = '8px';
+          top.style.fontSize = '0.875rem';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.style.fontWeight = '600';
+          nameSpan.textContent = `${r.name} (${r.recommendedTier} · ${formatPct(r.effectiveRatePct)})`;
+
+          const valSpan = document.createElement('span');
+          valSpan.className = 'num';
+          valSpan.style.fontWeight = '700';
+          valSpan.textContent = `${formatUsd(r.totalFeesMonthlyUsd)}/mo fees`;
+
+          top.append(nameSpan, valSpan);
+
+          const totalW = Math.max(8, Math.round((r.totalFeesMonthlyUsd / maxMonthly) * 400));
+          const baseW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.baseAndMorFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
+          const intlW = r.totalFeesMonthlyUsd > 0 ? Math.round((r.intlAndFxFeeUsd / r.totalFeesMonthlyUsd) * totalW) : 0;
+          const otherW = Math.max(0, totalW - baseW - intlW);
+
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', '16');
+          svg.setAttribute('viewBox', '0 0 400 16');
+          svg.setAttribute('preserveAspectRatio', 'none');
+
+          const bg = document.createElementNS(svgNS, 'rect');
+          bg.setAttribute('x', '0');
+          bg.setAttribute('y', '0');
+          bg.setAttribute('width', '400');
+          bg.setAttribute('height', '16');
+          bg.setAttribute('rx', '4');
+          bg.setAttribute('fill', 'var(--bg-tertiary)');
+
+          const bRect = document.createElementNS(svgNS, 'rect');
+          bRect.setAttribute('x', '0');
+          bRect.setAttribute('y', '0');
+          bRect.setAttribute('width', String(baseW));
+          bRect.setAttribute('height', '16');
+          bRect.setAttribute('fill', 'var(--chart-1)');
+
+          const iRect = document.createElementNS(svgNS, 'rect');
+          iRect.setAttribute('x', String(baseW));
+          iRect.setAttribute('y', '0');
+          iRect.setAttribute('width', String(intlW));
+          iRect.setAttribute('height', '16');
+          iRect.setAttribute('fill', 'var(--chart-5)');
+
+          const oRect = document.createElementNS(svgNS, 'rect');
+          oRect.setAttribute('x', String(baseW + intlW));
+          oRect.setAttribute('y', '0');
+          oRect.setAttribute('width', String(otherW));
+          oRect.setAttribute('height', '16');
+          oRect.setAttribute('fill', 'var(--chart-2)');
+
+          svg.append(bg, bRect, iRect, oRect);
+          wrap.append(top, svg);
+          stackedEl.appendChild(wrap);
+        });
+      }
+
+      if (tbodyEl) {
+        tbodyEl.replaceChildren();
+        summary.results.forEach((r) => {
+          const tr = document.createElement('tr');
+
+          const tdName = document.createElement('td');
+          const strongName = document.createElement('strong');
+          strongName.textContent = r.name;
+          const sub = document.createElement('div');
+          sub.className = 'field-hint';
+          sub.textContent = r.summary;
+          tdName.append(strongName, sub);
+
+          const tdRole = document.createElement('td');
+          const roleSpan = document.createElement('span');
+          roleSpan.textContent = r.role;
+          const tierSub = document.createElement('div');
+          tierSub.className = 'field-hint';
+          tierSub.textContent = r.recommendedTier;
+          tdRole.append(roleSpan, tierSub);
+
+          const tdIntl = document.createElement('td');
+          tdIntl.className = 'right num';
+          tdIntl.textContent = formatUsd(r.intlAndFxFeeUsd);
+
+          const tdPct = document.createElement('td');
+          tdPct.className = 'right num';
+          tdPct.textContent = formatPct(r.effectiveRatePct);
+
+          const tdFees = document.createElement('td');
+          tdFees.className = 'right num';
+          tdFees.textContent = formatUsd(r.totalFeesMonthlyUsd);
+
+          const tdNet = document.createElement('td');
+          tdNet.className = 'right num';
+          const netStrong = document.createElement('strong');
+          netStrong.textContent = formatUsd(r.netTakeHomeMonthlyUsd);
+          tdNet.appendChild(netStrong);
+
+          tr.append(tdName, tdRole, tdIntl, tdPct, tdFees, tdNet);
+          tbodyEl.appendChild(tr);
+        });
+      }
+    }
+
+    const presets: Record<string, Partial<MorWorkloadInput>> = {
+      micro: { monthlyGrossUsd: 2000, averageOrderValueUsd: 19, internationalSharePct: 40, fxConversionSharePct: 20 },
+      indie: { monthlyGrossUsd: 15000, averageOrderValueUsd: 49, internationalSharePct: 45, fxConversionSharePct: 25 },
+      b2b: { monthlyGrossUsd: 50000, averageOrderValueUsd: 99, internationalSharePct: 35, fxConversionSharePct: 20 },
+      scale: { monthlyGrossUsd: 150000, averageOrderValueUsd: 149, internationalSharePct: 45, fxConversionSharePct: 25 }
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset || '';
+        const p = presets[key];
+        if (!p) return;
+        Object.assign(state, p);
+        root.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        syncInputs();
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-recurring]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.isRecurring = btn.dataset.recurring === '1';
+        syncInputs();
+        render();
+      });
+    });
+
+    grossIn?.addEventListener('input', () => {
+      state.monthlyGrossUsd = Number(grossIn.value) || 100;
+      if (grossSlider) grossSlider.value = String(Math.min(200000, state.monthlyGrossUsd));
+      render();
+    });
+    grossSlider?.addEventListener('input', () => {
+      state.monthlyGrossUsd = Number(grossSlider.value) || 100;
+      if (grossIn) grossIn.value = String(state.monthlyGrossUsd);
+      render();
+    });
+
+    aovIn?.addEventListener('input', () => {
+      state.averageOrderValueUsd = Number(aovIn.value) || 1;
+      if (aovSlider) aovSlider.value = String(Math.min(500, Math.round(state.averageOrderValueUsd)));
+      render();
+    });
+    aovSlider?.addEventListener('input', () => {
+      state.averageOrderValueUsd = Number(aovSlider.value) || 1;
+      if (aovIn) aovIn.value = String(state.averageOrderValueUsd);
+      render();
+    });
+
+    intlSlider?.addEventListener('input', () => {
+      state.internationalSharePct = Number(intlSlider.value) || 0;
+      render();
+    });
+
+    fxSlider?.addEventListener('input', () => {
+      state.fxConversionSharePct = Number(fxSlider.value) || 0;
+      render();
+    });
+
+    disputeIn?.addEventListener('input', () => {
+      state.chargebackRatePct = Number(disputeIn.value) || 0;
+      render();
+    });
+
+    payoutSel?.addEventListener('change', () => {
+      state.payoutMode = payoutSel.value === 'international' ? 'international' : 'local';
+      render();
+    });
+
+    taxCheck?.addEventListener('change', () => {
+      state.includeDiyTaxOverhead = taxCheck.checked;
+      syncInputs();
+      render();
+    });
+
+    cpaIn?.addEventListener('input', () => {
+      state.diyTaxOverheadMonthlyUsd = Number(cpaIn.value) || 0;
+      render();
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="share"]')?.addEventListener('click', () => {
+      const sp = new URLSearchParams();
+      sp.set('gross', String(state.monthlyGrossUsd));
+      sp.set('aov', String(state.averageOrderValueUsd));
+      sp.set('intl', String(state.internationalSharePct));
+      sp.set('fx', String(state.fxConversionSharePct));
+      sp.set('rec', state.isRecurring ? '1' : '0');
+      sp.set('disp', String(state.chargebackRatePct));
+      sp.set('cpa', state.includeDiyTaxOverhead ? '1' : '0');
+      sp.set('payout', state.payoutMode);
+      const url = `${window.location.origin}${window.location.pathname}?${sp.toString()}`;
+      navigator.clipboard?.writeText(url).then(() => {
+        (window as unknown as { showMorToast?: (m: string) => void }).showMorToast?.('Copied share link.');
+      }).catch(() => {});
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="export-csv"]')?.addEventListener('click', () => {
+      const summary = calculateMorCosts(state);
+      const rows = [
+        ['Platform', 'Role', 'Plan', 'BaseAndMorUsd', 'IntlAndFxUsd', 'TotalFeesUsd', 'EffectivePct', 'NetTakeHomeUsd'].join(','),
+        ...summary.results.map((r) =>
+          [
+            `"${r.name}"`,
+            `"${r.role}"`,
+            `"${r.recommendedTier}"`,
+            r.baseAndMorFeeUsd.toFixed(2),
+            r.intlAndFxFeeUsd.toFixed(2),
+            r.totalFeesMonthlyUsd.toFixed(2),
+            r.effectiveRatePct.toFixed(2),
+            r.netTakeHomeMonthlyUsd.toFixed(2)
+          ].join(',')
+        )
+      ].join('\n');
+      const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mormeter-${summary.input.monthlyGrossUsd}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      (window as unknown as { showMorToast?: (m: string) => void }).showMorToast?.('Exported MoR fee CSV.');
+    });
+
+    syncInputs();
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>('.mor-calc-root').forEach(initMorCalculator);
+</script>

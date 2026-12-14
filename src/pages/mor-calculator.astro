@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MorCalculator from '../components/MorCalculator.astro';
+import PriceAlertBar from '../components/PriceAlertBar.astro';
+import comparisonsData from '../data/mor-comparisons.json';
+import scenariosData from '../data/mor-scenarios.json';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'MoRMeter Global MoR & Payment Fee Calculator',
+  url: 'https://mormeter.com/mor-calculator/',
+  description:
+    'Interactive Merchant of Record fee calculator comparing Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.'
+};
+---
+
+<BaseLayout
+  title="Global MoR & Payment Fee Calculator — MoRMeter"
+  description="Model real monthly SaaS fees, international card markups, FX spreads, and global tax compliance across 6 leading platforms."
+  canonicalPath="/mor-calculator/"
+  activeNav="mor"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+      <MorCalculator />
+      <PriceAlertBar sourcePath="/mor-calculator/" />
+    </div>
+  </section>
+
+  <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div>
+        <h2 class="section-title">All SaaS Revenue Scenarios ({scenariosData.scenarios.length})</h2>
+        <p>Inspect how ticket price, non-US buyer ratio, and disputes shift MoR winners.</p>
+      </div>
+      <div class="grid-3">
+        {scenariosData.scenarios.map((sc) => (
+          <a href={`/scenarios/${sc.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span class="badge badge-neutral" style="align-self: flex-start;">{sc.category}</span>
+              <h3>{sc.title}</h3>
+              <p style="font-size: 0.875rem;">{sc.useCaseSummary}</p>
+            </div>
+            <span class="field-hint num">${sc.preset.monthlyGrossUsd.toLocaleString()}/mo</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <div>
+        <h2 class="section-title">All Platform Comparisons ({comparisonsData.pairs.length})</h2>
+        <p>Direct 1-to-1 breakdowns verified against December 2026 fee tables.</p>
+      </div>
+      <div class="grid-2">
+        {comparisonsData.pairs.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="surface-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <h3>{c.title}</h3>
+              <p style="font-size: 0.875rem;">{c.summary}</p>
+            </div>
+            <span class="field-hint">Open Comparison Calculator</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

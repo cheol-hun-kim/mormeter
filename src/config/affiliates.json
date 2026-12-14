@@ -1,0 +1,59 @@
+{
+  "disclosureShort": "Partner link: MoRMeter may earn a referral fee at no added cost to you. All fee rankings come strictly from published 2026 platform rate schedules.",
+  "partners": {
+    "paddle": {
+      "name": "Paddle",
+      "badge": "Flat International MoR",
+      "commissionModel": "Enterprise & Indie SaaS MoR",
+      "ctaLabel": "Explore Paddle MoR",
+      "url": "https://www.paddle.com/pricing",
+      "envVar": "AFFILIATE_PADDLE_URL",
+      "allowedHosts": ["paddle.com", "www.paddle.com"]
+    },
+    "polar": {
+      "name": "Polar.sh",
+      "badge": "Lowest Scaling MoR Rate",
+      "commissionModel": "Tiered Developer MoR",
+      "ctaLabel": "Start Free on Polar.sh",
+      "url": "https://polar.sh/",
+      "envVar": "AFFILIATE_POLAR_URL",
+      "allowedHosts": ["polar.sh", "www.polar.sh"]
+    },
+    "creem": {
+      "name": "Creem",
+      "badge": "3.9% Flat Global MoR",
+      "commissionModel": "Zero Intl Card Surcharge MoR",
+      "ctaLabel": "Open Creem Pricing",
+      "url": "https://www.creem.io/pricing",
+      "envVar": "AFFILIATE_CREEM_URL",
+      "allowedHosts": ["creem.io", "www.creem.io"]
+    },
+    "dodo": {
+      "name": "Dodo Payments",
+      "badge": "Global Payout MoR",
+      "commissionModel": "Pay-As-You-Go MoR",
+      "ctaLabel": "Check Dodo Payments",
+      "url": "https://dodopayments.com/pricing",
+      "envVar": "AFFILIATE_DODO_URL",
+      "allowedHosts": ["dodopayments.com", "www.dodopayments.com"]
+    },
+    "stripeManaged": {
+      "name": "Stripe Managed Payments",
+      "badge": "Native Stripe MoR",
+      "commissionModel": "Direct Stripe Platform",
+      "ctaLabel": "View Stripe Managed Payments",
+      "url": "https://stripe.com/pricing",
+      "envVar": "AFFILIATE_STRIPE_MANAGED_URL",
+      "allowedHosts": ["stripe.com", "www.stripe.com"]
+    },
+    "stripeDiy": {
+      "name": "Stripe Billing & Tax",
+      "badge": "Direct Processor Stack",
+      "commissionModel": "Direct Stripe Platform",
+      "ctaLabel": "Compare Stripe Direct Stack",
+      "url": "https://stripe.com/billing/pricing",
+      "envVar": "AFFILIATE_STRIPE_DIY_URL",
+      "allowedHosts": ["stripe.com", "www.stripe.com"]
+    }
+  }
+}

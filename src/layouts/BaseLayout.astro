@@ -1,0 +1,513 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import pricingData from '../data/mor-pricing.json';
+import { getDisclosureText } from '../lib/affiliates';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  activeNav?: 'home' | 'mor' | 'migration' | 'compare' | 'methodology';
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  jsonLd,
+  activeNav = 'home'
+} = Astro.props;
+
+const siteBase = (Astro.site?.toString() || 'https://mormeter.com').replace(/\/$/, '');
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${siteBase}${normalizedPath}`;
+const disclosureText = getDisclosureText();
+
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+---
+
+<!doctype html>
+<html lang="en" data-theme="day" data-ai-attribution="enabled">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="MoRMeter" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+      />
+    )}
+
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('mormeter-theme');
+          var theme =
+            saved === 'night' || saved === 'day'
+              ? saved
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'night'
+                : 'day';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'day');
+        }
+      })();
+    </script>
+
+    <style>
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 60px;
+        padding-block: 8px;
+        flex-wrap: nowrap;
+      }
+
+      @media (min-width: 960px) {
+        .header-inner {
+          min-height: 68px;
+          gap: 16px;
+        }
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        min-height: 44px;
+        font-size: 1.125rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 1.5em;
+        height: 1.5em;
+        color: var(--bg-accent);
+        flex-shrink: 0;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-cluster {
+        display: none;
+        align-items: center;
+        gap: 6px;
+      }
+
+      @media (min-width: 960px) {
+        .nav-cluster {
+          display: flex;
+        }
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .nav-link:hover {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+      }
+
+      .nav-link.is-active {
+        background-color: var(--bg-dark-surface);
+        color: var(--text-on-dark);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .theme-toggle:hover {
+        background-color: var(--bg-tertiary);
+      }
+
+      .mobile-nav-drawer {
+        display: block;
+      }
+
+      @media (min-width: 960px) {
+        .mobile-nav-drawer {
+          display: none;
+        }
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        white-space: nowrap;
+      }
+
+      .mobile-menu-btn::-webkit-details-marker {
+        display: none;
+      }
+
+      .mobile-nav-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-card);
+        padding: 12px 16px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        z-index: 45;
+      }
+
+      .mobile-nav-panel .nav-link {
+        justify-content: center;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        background-color: var(--bg-secondary);
+        padding-block: 40px;
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .footer-links a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .footer-links a:hover {
+        color: var(--text-primary);
+      }
+
+      .footer-meta {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        max-width: 60ch;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link" aria-label="MoRMeter Home">
+          <svg
+            class="brand-mark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="13" width="4" height="8" rx="1" />
+            <rect x="10" y="8" width="4" height="13" rx="1" />
+            <rect x="18" y="3" width="4" height="18" rx="1" />
+          </svg>
+          <span>MoRMeter</span>
+        </a>
+
+        <div class="header-right">
+          <nav class="nav-cluster" aria-label="Primary Navigation">
+            <a
+              href="/mor-calculator/"
+              class:list={['nav-link', { 'is-active': activeNav === 'mor' }]}
+            >
+              MoR Calculator
+            </a>
+            <a
+              href="/lemon-squeezy-migration/"
+              class:list={['nav-link', { 'is-active': activeNav === 'migration' }]}
+            >
+              LS Migration
+            </a>
+            <a
+              href="/compare/paddle-vs-polar/"
+              class:list={['nav-link', { 'is-active': activeNav === 'compare' }]}
+            >
+              Comparisons
+            </a>
+            <a
+              href="/methodology/"
+              class:list={['nav-link', { 'is-active': activeNav === 'methodology' }]}
+            >
+              Methodology
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-toggle"
+            aria-label="Toggle Day or Night theme"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span id="theme-toggle-label">Night Mode</span>
+          </button>
+
+          <details class="mobile-nav-drawer">
+            <summary class="mobile-menu-btn" aria-label="Open navigation menu">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+              <span>Menu</span>
+            </summary>
+            <nav class="mobile-nav-panel" aria-label="Mobile Navigation">
+              <a
+                href="/mor-calculator/"
+                class:list={['nav-link', { 'is-active': activeNav === 'mor' }]}
+              >
+                MoR Calculator
+              </a>
+              <a
+                href="/lemon-squeezy-migration/"
+                class:list={['nav-link', { 'is-active': activeNav === 'migration' }]}
+              >
+                LS Migration
+              </a>
+              <a
+                href="/compare/paddle-vs-polar/"
+                class:list={['nav-link', { 'is-active': activeNav === 'compare' }]}
+              >
+                Comparisons
+              </a>
+              <a
+                href="/methodology/"
+                class:list={['nav-link', { 'is-active': activeNav === 'methodology' }]}
+              >
+                Methodology
+              </a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <strong style="font-size: 1rem;">MoRMeter</strong>
+          <p class="footer-meta">
+            Transparent net take-home modeling for Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.
+          </p>
+          <p class="footer-meta">
+            Rates verified {pricingData.lastVerified}. {disclosureText}
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="/mor-calculator/">MoR Fee Calculator</a>
+          <a href="/lemon-squeezy-migration/">Lemon Squeezy Migration</a>
+          <a href="/compare/paddle-vs-polar/">Paddle vs Polar</a>
+          <a href="/compare/stripe-vs-paddle/">Stripe vs Paddle</a>
+          <a href="/methodology/">Methodology</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </footer>
+
+    <div
+      id="mormeter-toast"
+      class="toast-banner"
+      role="status"
+      aria-live="polite"
+      data-visible="false"
+    ></div>
+
+    <script
+      is:inline
+      define:vars={{ supabaseUrl, supabaseAnon }}
+    >
+      (function () {
+        var btn = document.getElementById('theme-toggle-btn');
+        var label = document.getElementById('theme-toggle-label');
+        var root = document.documentElement;
+
+        function refreshThemeLabel() {
+          var current = root.getAttribute('data-theme') || 'day';
+          if (label) {
+            label.textContent = current === 'night' ? 'Day Mode' : 'Night Mode';
+          }
+        }
+        refreshThemeLabel();
+
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var current = root.getAttribute('data-theme') || 'day';
+            var next = current === 'night' ? 'day' : 'night';
+            root.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('mormeter-theme', next);
+            } catch (e) {}
+            refreshThemeLabel();
+          });
+        }
+
+        var toastTimer = null;
+        window.showMorToast = function (msg) {
+          var el = document.getElementById('mormeter-toast');
+          if (!el) return;
+          el.textContent = msg;
+          el.setAttribute('data-visible', 'true');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            el.setAttribute('data-visible', 'false');
+          }, 2600);
+        };
+
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target || typeof target.closest !== 'function') return;
+          var link = target.closest('[data-partner-click]');
+          if (!link) return;
+          var partner = link.getAttribute('data-partner-click');
+          if (!partner || !supabaseUrl || !supabaseAnon) return;
+          try {
+            fetch(supabaseUrl + '/rest/v1/affiliate_clicks', {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Content-Type': 'application/json',
+                apikey: supabaseAnon
+              },
+              body: JSON.stringify({
+                partner: partner,
+                page_path: window.location.pathname
+              })
+            }).catch(function () {});
+          } catch (err) {}
+        });
+      })();
+    </script>
+  </body>
+</html>

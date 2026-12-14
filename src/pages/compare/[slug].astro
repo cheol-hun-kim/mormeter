@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MorCalculator from '../../components/MorCalculator.astro';
+import PriceAlertBar from '../../components/PriceAlertBar.astro';
+import comparisonsData from '../../data/mor-comparisons.json';
+import type { MorPlatformId, MorWorkloadInput } from '../../lib/calc-mor';
+
+export function getStaticPaths() {
+  return comparisonsData.pairs.map((pair) => ({
+    params: { slug: pair.slug },
+    props: { pair }
+  }));
+}
+
+const { pair } = Astro.props;
+const preset = pair.preset as Partial<MorWorkloadInput>;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: pair.title,
+      url: `https://mormeter.com/compare/${pair.slug}/`,
+      description: pair.metaDescription
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: pair.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title={`${pair.title} — MoRMeter`}
+  description={pair.metaDescription}
+  canonicalPath={`/compare/${pair.slug}/`}
+  activeNav="compare"
+  jsonLd={jsonLd}
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 28px;">
+      <MorCalculator
+        engineBadge={pair.isLemonSqueezyMigration ? 'Lemon Squeezy Migration' : 'Platform Comparison'}
+        heading={pair.title}
+        subheading={pair.summary}
+        showLemonSqueezyBanner={pair.isLemonSqueezyMigration}
+        initialPreset={preset}
+        focusPlatformA={pair.platformAId as MorPlatformId}
+        focusPlatformB={pair.platformBId as MorPlatformId}
+      />
+
+      <PriceAlertBar sourcePath={`/compare/${pair.slug}/`} />
+    </div>
+  </section>
+
+  <section class="section-pad" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle);">
+    <div class="container" style="display: flex; flex-direction: column; gap: 20px;">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <div class="grid-3">
+        {pair.faqs.map((faq) => (
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <h3>{faq.q}</h3>
+            <p style="font-size: 0.9375rem;">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

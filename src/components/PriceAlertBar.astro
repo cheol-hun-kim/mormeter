@@ -1,0 +1,127 @@
+---
+export interface Props {
+  sourcePath?: string;
+}
+
+const { sourcePath = '/' } = Astro.props;
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+---
+
+<div class="surface-card alert-bar-root" data-source-path={sourcePath} style="padding: 20px 24px;">
+  <form
+    class="alert-bar-form"
+    style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;"
+    novalidate
+  >
+    <div style="display: flex; flex-direction: column; gap: 4px; max-width: 54ch;">
+      <span class="field-hint" style="text-transform: uppercase; letter-spacing: 0.04em;">
+        Fee Schedule Monitor
+      </span>
+      <strong style="font-size: 1rem; color: var(--text-primary);">
+        Get alerted when Paddle, Polar, Creem, or Stripe change SaaS fees
+      </strong>
+      <span class="field-hint">
+        Verified cross-border, FX, and MoR fee updates only. Zero spam.
+      </span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; justify-content: flex-end; align-items: center;">
+      <input
+        type="text"
+        name="website_hp"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+      />
+      <label class="sr-only" for={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '')}`}>
+        Work email address
+      </label>
+      <input
+        id={`alert-email-${sourcePath.replace(/[^a-z0-9]/gi, '')}`}
+        type="email"
+        name="email"
+        required
+        placeholder="founder@company.com"
+        class="input-control"
+        style="max-width: 260px; min-width: 200px; flex: 1 1 200px;"
+      />
+      <button type="submit" class="btn btn-primary">
+        Notify Me
+      </button>
+    </div>
+  </form>
+</div>
+
+<script is:inline define:vars={{ supabaseUrl, supabaseAnon }}>
+  (function () {
+    document.querySelectorAll('.alert-bar-form').forEach(function (form) {
+      if (form.dataset.bound === '1') return;
+      form.dataset.bound = '1';
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var root = form.closest('.alert-bar-root');
+        var hp = form.querySelector('input[name="website_hp"]');
+        var emailInput = form.querySelector('input[name="email"]');
+        var btn = form.querySelector('button[type="submit"]');
+        if (!emailInput || !btn) return;
+        if (hp && hp.value.trim() !== '') return;
+
+        var email = emailInput.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) {
+          if (typeof window.showMorToast === 'function') {
+            window.showMorToast('Enter a valid work email address.');
+          }
+          emailInput.focus();
+          return;
+        }
+
+        if (!supabaseUrl || !supabaseAnon) {
+          emailInput.value = '';
+          if (typeof window.showMorToast === 'function') {
+            window.showMorToast('Email alerts open once Supabase telemetry keys are linked.');
+          }
+          return;
+        }
+
+        var prevLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        fetch(supabaseUrl + '/rest/v1/email_subscribers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: supabaseAnon,
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            email: email,
+            source_path: (root && root.getAttribute('data-source-path')) || '/'
+          })
+        })
+          .then(function (res) {
+            if (res.ok || res.status === 409) {
+              emailInput.value = '';
+              if (typeof window.showMorToast === 'function') {
+                window.showMorToast('Subscribed to MoRMeter fee schedule alerts.');
+              }
+            } else {
+              throw new Error('HTTP ' + res.status);
+            }
+          })
+          .catch(function () {
+            if (typeof window.showMorToast === 'function') {
+              window.showMorToast('Could not save email right now. Please retry.');
+            }
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.textContent = prevLabel;
+          });
+      });
+    });
+  })();
+</script>
