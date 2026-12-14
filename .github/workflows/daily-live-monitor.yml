@@ -1,0 +1,58 @@
+name: MoRMeter Daily Live Browser & Health Monitor
+
+on:
+  schedule:
+    # Runs daily at 08:21 KST (23:21 UTC previous day)
+    - cron: '21 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mormeter-live-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run integrity audit, unit tests, build & 5-Gate QA
+        run: |
+          npm run audit:integrity
+          npm test
+          npm run build
+          npm run qa
+
+      - name: Install ephemeral Playwright Chromium for live visual check
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Run live production HTTP & browser check (alert only on issue)
+        id: live_monitor
+        env:
+          SITE_URL: https://mormeter.com
+          ALERT_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/live-monitor.mjs --browser --alert-on-fail
+
+      - name: Notify CEO if workflow failed before live monitor ran
+        if: failure() && steps.live_monitor.outcome == 'skipped'
+        env:
+          SITE_URL: https://mormeter.com
+          ALERT_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          node scripts/live-monitor.mjs --workflow-failure --workflow "MoRMeter Daily Live Monitor" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

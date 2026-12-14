@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs",
     "audit:integrity": "node scripts/integrity-audit.mjs",
+    "monitor:live": "node scripts/live-monitor.mjs",
     "growth:dry": "node scripts/weekly-growth-agent.mjs --dry-run",
     "growth:expand": "node scripts/weekly-growth-agent.mjs --expand",
     "qa": "node scripts/qa-gate.mjs",
