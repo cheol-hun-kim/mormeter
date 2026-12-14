@@ -1,0 +1,8 @@
+{
+  "name": "mormeter",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

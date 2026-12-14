@@ -658,3 +658,51 @@ input[type='range'].range-control {
   flex-shrink: 0;
   display: inline-block;
 }
+
+/* Interactive Chart Stage & Hover Tooltip */
+.chart-stage {
+  position: relative;
+  width: 100%;
+}
+
+.chart-stage svg {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  pointer-events: none;
+  display: none;
+  min-width: 210px;
+  max-width: 290px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-dark-surface);
+  color: var(--text-on-dark);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.chart-tooltip[data-visible='true'] {
+  display: block;
+}
+
+.chart-tooltip-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-on-dark);
+}
+
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-on-dark);
+}

@@ -557,6 +557,12 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
       const xStops = [1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 150000, 200000];
       const maxX = 200000;
       const seriesIds = ['creem', 'polar', 'paddle', 'stripeDiy'] as const;
+      const labelById: Record<string, string> = {
+        creem: 'Creem',
+        polar: 'Polar.sh',
+        paddle: 'Paddle',
+        stripeDiy: 'Stripe DIY'
+      };
       const colorById: Record<string, string> = {
         creem: 'var(--chart-1)',
         polar: 'var(--chart-3)',
@@ -570,19 +576,28 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         paddle: [],
         stripeDiy: []
       };
+      const stopMeta: Array<{
+        mrr: number;
+        items: Record<string, { pct: number; feesUsd: number; tier: string }>;
+      }> = [];
 
       let minY = 100;
       let maxY = 0;
 
       for (const mrr of xStops) {
         const s = calculateMorCosts({ ...state, monthlyGrossUsd: mrr });
+        const items: Record<string, { pct: number; feesUsd: number; tier: string }> = {};
         for (const id of seriesIds) {
           const found = s.results.find((r) => r.id === id);
           const pct = found ? found.effectiveRatePct : 0;
+          const feesUsd = found ? found.totalFeesMonthlyUsd : 0;
+          const tier = found ? found.recommendedTier : '';
           ptsById[id].push({ x: mrr, y: pct });
+          items[id] = { pct, feesUsd, tier };
           if (pct < minY) minY = pct;
           if (pct > maxY) maxY = pct;
         }
+        stopMeta.push({ mrr, items });
       }
 
       const yLow = Math.max(0, Math.floor(minY - 0.5));
@@ -659,7 +674,108 @@ const lsSavingsBest = initialSummary.bestMorWinner.savingsVsLemonSqueezyMonthlyU
         svg.appendChild(t);
       }
 
-      curveEl.appendChild(svg);
+      const hoverLine = document.createElementNS(svgNS, 'line');
+      hoverLine.setAttribute('y1', String(padT));
+      hoverLine.setAttribute('y2', String(H - padB));
+      hoverLine.setAttribute('stroke', 'var(--border-strong)');
+      hoverLine.setAttribute('stroke-dasharray', '3 3');
+      hoverLine.setAttribute('stroke-width', '1.5');
+      hoverLine.style.display = 'none';
+      hoverLine.style.pointerEvents = 'none';
+      svg.appendChild(hoverLine);
+
+      const hoverDots: Record<string, SVGCircleElement> = {};
+      for (const id of seriesIds) {
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('r', '4');
+        dot.setAttribute('fill', colorById[id]);
+        dot.setAttribute('stroke', 'var(--bg-secondary)');
+        dot.setAttribute('stroke-width', '1.5');
+        dot.style.display = 'none';
+        dot.style.pointerEvents = 'none';
+        hoverDots[id] = dot;
+        svg.appendChild(dot);
+      }
+
+      const stage = document.createElement('div');
+      stage.className = 'chart-stage';
+      const tip = document.createElement('div');
+      tip.className = 'chart-tooltip';
+      tip.setAttribute('data-visible', 'false');
+
+      const hideTip = () => {
+        tip.setAttribute('data-visible', 'false');
+        hoverLine.style.display = 'none';
+        for (const id of seriesIds) hoverDots[id].style.display = 'none';
+      };
+
+      const showAt = (clientX: number) => {
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const clampedSvgX = Math.max(padL, Math.min(W - padR, svgX));
+        const targetMrr = ((clampedSvgX - padL) / plotW) * maxX;
+
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        stopMeta.forEach((sm, idx) => {
+          const d = Math.abs(sm.mrr - targetMrr);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+
+        const meta = stopMeta[bestIdx];
+        if (!meta) return;
+
+        const xSvg = toX(meta.mrr);
+        hoverLine.setAttribute('x1', xSvg.toFixed(1));
+        hoverLine.setAttribute('x2', xSvg.toFixed(1));
+        hoverLine.style.display = 'block';
+
+        for (const id of seriesIds) {
+          const dot = hoverDots[id];
+          dot.setAttribute('cx', xSvg.toFixed(1));
+          dot.setAttribute('cy', toY(meta.items[id].pct).toFixed(1));
+          dot.style.display = 'block';
+        }
+
+        tip.replaceChildren();
+        const title = document.createElement('div');
+        title.className = 'chart-tooltip-title num';
+        title.textContent = `${formatUsd(meta.mrr)}/mo Gross Revenue`;
+        tip.appendChild(title);
+
+        for (const id of seriesIds) {
+          const item = meta.items[id];
+          const row = document.createElement('div');
+          row.className = 'chart-tooltip-row';
+          const lbl = document.createElement('span');
+          lbl.textContent = id === 'polar' && item.tier ? `Polar (${item.tier.split(' ')[0]})` : labelById[id];
+          const val = document.createElement('strong');
+          val.className = 'num';
+          val.textContent = `${formatPct(item.pct)} · ${formatUsd(item.feesUsd)}`;
+          row.append(lbl, val);
+          tip.appendChild(row);
+        }
+
+        tip.setAttribute('data-visible', 'true');
+        const pxX = (xSvg / W) * rect.width;
+        const tipW = tip.offsetWidth || 230;
+        const leftPos = pxX + 14 + tipW > rect.width ? Math.max(8, pxX - tipW - 14) : pxX + 14;
+        tip.style.left = `${Math.round(leftPos)}px`;
+        tip.style.top = '8px';
+      };
+
+      svg.addEventListener('mousemove', (e) => showAt(e.clientX));
+      svg.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) showAt(e.touches[0].clientX);
+      }, { passive: true });
+      svg.addEventListener('mouseleave', hideTip);
+
+      stage.append(svg, tip);
+      curveEl.appendChild(stage);
     }
 
     function render() {
