@@ -32,6 +32,16 @@ test('evaluateHttpChecks passes clean MoRMeter fixture and catches regressions',
   assert.equal(clean.ok, true);
   assert.equal(clean.failures.length, 0);
 
+  const compactHero = makeHealthyPages().map((p) => ({ ...p }));
+  compactHero[0].body = '<html><meta property="og:image" content="https://mormeter.com/og-image.png"><h1>MoR</h1><section id="mor-calc"></section></html>';
+  const compactRes = evaluateHttpChecks(compactHero);
+  assert.equal(compactRes.ok, true);
+  assert.equal(compactRes.failures.length, 0);
+
+  const missingH1 = makeHealthyPages().map((p) => ({ ...p }));
+  missingH1[0].body = '<html><meta property="og:image" content="https://mormeter.com/og-image.png"><p>No heading</p></html>';
+  assert.equal(evaluateHttpChecks(missingH1).ok, false);
+
   const broken = makeHealthyPages().map((p) => ({ ...p }));
   broken[0].body = '<div class="kpi-strip">KPI</div><h1>Late</h1><p>NaN</p>';
   broken[6].body = '<h1>Methodology</h1><span>StripeManaged:</span>';

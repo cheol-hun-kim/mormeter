@@ -46,7 +46,9 @@ export function evaluateHttpChecks(pages) {
     }
     const h1Idx = home.body.indexOf('<h1');
     const kpiIdx = home.body.indexOf('kpi-strip');
-    if (h1Idx === -1 || kpiIdx === -1 || h1Idx > kpiIdx) {
+    if (h1Idx === -1) {
+      failures.push('홈(/) 페이지에 <h1> 제목이 없습니다.');
+    } else if (kpiIdx !== -1 && h1Idx > kpiIdx) {
       failures.push('홈(/) 첫 화면에서 <h1> 제목이 요약 수치 줄(.kpi-strip)보다 뒤에 있습니다.');
     }
     if (BAD_VALUE_RE.test(home.body)) {
@@ -144,26 +146,38 @@ export function buildKoreanAlertMessage({
 }
 
 async function fetchPageRecord(baseUrl, route, isBinary = false) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  try {
-    const res = await fetch(`${baseUrl}${route}`, {
-      redirect: 'follow',
-      signal: controller.signal,
-      headers: { 'user-agent': 'MoRMeter-LiveMonitor/1.0' }
-    });
-    const contentType = res.headers.get('content-type') || '';
-    if (isBinary) {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      return { path: route, status: res.status, contentType, byteLength: buf.byteLength, body: '' };
+  const maxAttempts = 3;
+  let lastResult = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(`${baseUrl}${route}`, {
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: { 'user-agent': 'MoRMeter-LiveMonitor/1.0' }
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (isBinary) {
+        const buf = new Uint8Array(await res.arrayBuffer());
+        lastResult = { path: route, status: res.status, contentType, byteLength: buf.byteLength, body: '' };
+      } else {
+        const body = await res.text();
+        lastResult = { path: route, status: res.status, contentType, byteLength: body.length, body };
+      }
+      if (res.status < 500) {
+        return lastResult;
+      }
+    } catch (err) {
+      lastResult = { path: route, status: 0, contentType: '', byteLength: 0, body: '', error: err?.message || String(err) };
+    } finally {
+      clearTimeout(timer);
     }
-    const body = await res.text();
-    return { path: route, status: res.status, contentType, byteLength: body.length, body };
-  } catch (err) {
-    return { path: route, status: 0, contentType: '', byteLength: 0, body: '', error: err?.message || String(err) };
-  } finally {
-    clearTimeout(timer);
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   }
+  return lastResult;
 }
 
 async function runHttpSuite(baseUrl) {
@@ -267,7 +281,7 @@ async function runBrowserSuite(baseUrl) {
                 h1AboveKpi: h1Rect && kpiRect ? h1Rect.bottom <= kpiRect.top + 1 : true,
                 closedDrawers,
                 hasSvgChart: Boolean(svgChart),
-                hasHeadToHead: bodyText.includes('Head-to-Head')
+                hasHeadToHead: /head-to-head/i.test(bodyText)
               };
             });
 
