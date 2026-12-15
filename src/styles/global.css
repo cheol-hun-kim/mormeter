@@ -137,12 +137,12 @@ a {
 }
 
 .hero-compact {
-  padding-block: 16px 20px;
+  padding-block: 16px 24px;
 }
 
 @media (min-width: 768px) {
   .hero-compact {
-    padding-block: 20px 24px;
+    padding-block: 24px;
   }
 }
 
@@ -154,7 +154,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 8px 16px;
   padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
