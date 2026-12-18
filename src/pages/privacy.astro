@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDisclosureText } from '../lib/affiliates';
+
+const disclosure = getDisclosureText();
+---
+
+<BaseLayout
+  title="Privacy Policy — MoRMeter"
+  description="How MoRMeter handles voluntary email newsletter subscriptions, anonymized outbound click counts, and international cloud processing."
+  canonicalPath="/privacy/"
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <span class="badge badge-neutral" style="align-self: flex-start;">Effective December 18, 2026</span>
+      <h1 class="hero-title">Privacy Policy</h1>
+
+      <div class="surface-card prose" style="display: flex; flex-direction: column; gap: 16px;">
+        <p>
+          MoRMeter respects your privacy and keeps data collection minimal. All MoR fee calculators run directly in your browser without requiring an account or login.
+        </p>
+
+        <h3>1. Information We Collect</h3>
+        <ul>
+          <li>
+            <strong>Voluntary Newsletter Signups:</strong> If you subscribe to fee-change updates, we store the email address you submit in our <code>email_subscribers</code> table.
+          </li>
+          <li>
+            <strong>Anonymized Click &amp; Referral Counts:</strong> When you click an outbound partner link or arrive from an AI search referrer, we record non-personal event metadata (partner name, page path, and referrer domain) without storing names, payment details, or personal profiles.
+          </li>
+          <li>
+            <strong>Server &amp; Edge Logs:</strong> Standard HTTP request logs (such as IP address and user-agent) are processed briefly by our edge hosting provider for security, caching, and abuse prevention.
+          </li>
+        </ul>
+
+        <h3>2. Third-Party Processors &amp; International Transfers</h3>
+        <p>
+          To deliver the site and handle optional newsletter signups, data may be transmitted over HTTPS and processed by the following infrastructure providers in the United States and global edge locations:
+        </p>
+        <ul>
+          <li><strong>Cloudflare, Inc. (Cloudflare Pages):</strong> Static site delivery, edge security, and standard request telemetry.</li>
+          <li><strong>Supabase, Inc.:</strong> Storage of voluntary <code>email_subscribers</code> addresses and anonymized outbound click counts.</li>
+          <li><strong>Outbound Partner Sites:</strong> Clicking sponsored partner links (Paddle, Polar.sh, Creem, Dodo Payments, Stripe) takes you to external merchant websites governed by their own privacy policies. {disclosure}</li>
+        </ul>
+
+        <h3>3. Cookies &amp; Local Storage</h3>
+        <p>
+          MoRMeter uses browser <code>localStorage</code> solely to remember your Light/Night theme preference and does not run third-party ad-tracking pixels.
+        </p>
+
+        <h3>4. Data Retention, Deletion &amp; Contact</h3>
+        <p>
+          You may request access to, correction of, or deletion/unsubscription of your email address at any time by writing to <a href="mailto:1286orbital21@gmail.com">1286orbital21@gmail.com</a>. Requests are handled promptly.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
