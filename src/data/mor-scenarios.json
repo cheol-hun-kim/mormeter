@@ -263,6 +263,72 @@
           "a": "Once economic nexus thresholds trigger across 10+ US states, outsourcing sales-tax filing to an MoR eliminates audit overhead."
         }
       ]
+    },
+    {
+      "slug": "koreans-apac-saas-usd-swift-payout",
+      "category": "APAC / Non-US Payout",
+      "title": "APAC / Korean SaaS Exporting Worldwide: Swift & FX Payout Fee Impact",
+      "metaDescription": "Compare international SWIFT bank withdrawal fees (1%-1.5%) alongside card processing fees for non-US founders selling in USD.",
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 39,
+        "internationalSharePct": 65,
+        "fxConversionSharePct": 40,
+        "isRecurring": true,
+        "chargebackRatePct": 0.2,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "international"
+      },
+      "useCaseSummary": "$15,000/mo global SaaS paying out via international SWIFT / FX withdrawal (65% non-US buyers).",
+      "whyPlatformWins": "With 65% international buyers and overseas payouts, avoiding the +1.5% foreign card markup saves more than bank transfer spreads, keeping Creem ahead of Polar and Paddle.",
+      "faqs": [
+        {
+          "q": "How can non-US founders avoid 1%-1.5% SWIFT payout fees?",
+          "a": "Receive USD payouts via local US virtual ACH accounts (such as Wise or Mercury) before converting domestically."
+        },
+        {
+          "q": "Why are Korean SaaS exports hit hard by Stripe Managed Payments?",
+          "a": "Stacking Stripe's 3.5% MoR fee, +1.5% non-US card surcharge, and +1.0% FX spread leaves effective rates near ~8%+ on global revenue."
+        },
+        {
+          "q": "Does Paddle charge extra for USD local ACH payouts?",
+          "a": "Local USD ACH or EUR SEPA payouts on Paddle carry $0 transfer fee; international SWIFT wire transfers incur the $15 minimum / 1.5% payout fee (whereas Dodo charges $25 flat for non-US USD SWIFT wires)."
+        }
+      ]
+    },
+    {
+      "slug": "annual-billing-vs-monthly-mor-savings",
+      "category": "Annual Cashflow Optimization",
+      "title": "Switching $19/mo Users to $190/yr Annual Plans: Fixed-Fee Impact",
+      "metaDescription": "See how lifting Average Order Value from $19/mo to $190/yr slashes fixed per-transaction MoR fees immediately.",
+      "preset": {
+        "monthlyGrossUsd": 25000,
+        "averageOrderValueUsd": 190,
+        "internationalSharePct": 45,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.15,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$25,000/mo revenue collected as $190 annual plans (~132 tx/mo, 45% non-US).",
+      "whyPlatformWins": "At $190 per transaction, fixed $0.30–$0.50 per-tx fees drop below 0.27% of revenue, letting flat percentage differences drive net margin.",
+      "faqs": [
+        {
+          "q": "How much does $190 annual billing save over $19 monthly renewals?",
+          "a": "Reducing 1,316 monthly charges down to 132 charges cuts fixed transaction fees by ~$470–$590 per month immediately."
+        },
+        {
+          "q": "Does annual billing reduce involuntary churn too?",
+          "a": "Yes—fewer card expiry retries lower failed renewals and boost cashflow predictability."
+        },
+        {
+          "q": "Which MoR wins on $190 tickets with 45% international buyers?",
+          "a": "Creem (3.9%) stays lowest when international share sits near 45%, followed closely by Polar Pro/Growth."
+        }
+      ]
     }
   ]
 }
