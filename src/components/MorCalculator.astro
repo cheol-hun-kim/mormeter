@@ -63,7 +63,7 @@ const disclosureText = getDisclosureText();
 const instanceId = `mor-calc-${focusPlatformA || 'all'}-${focusPlatformB || (showLemonSqueezyBanner ? 'ls' : 'main')}-${initialSummary.input.monthlyGrossUsd}`;
 
 const orderedPartners = initialSummary.results
-  .filter((r) => r.isMor && ['paddle', 'polar', 'creem', 'dodo'].includes(r.partnerKey))
+  .filter((r) => r.isMor && Boolean(partners[r.partnerKey as PartnerKey]))
   .map((r) => partners[r.partnerKey as PartnerKey]);
 
 const topMorPartners = orderedPartners.slice(0, 3);
@@ -1203,17 +1203,20 @@ const focusMonthlyDiff =
     });
 
     root.querySelector<HTMLButtonElement>('[data-action="share"]')?.addEventListener('click', () => {
+      const clean = sanitizeMorInput(state);
       const sp = new URLSearchParams();
-      sp.set('gross', String(state.monthlyGrossUsd));
-      sp.set('aov', String(state.averageOrderValueUsd));
-      sp.set('intl', String(state.internationalSharePct));
-      sp.set('fx', String(state.fxConversionSharePct));
-      sp.set('rec', state.isRecurring ? '1' : '0');
-      sp.set('disp', String(state.chargebackRatePct));
-      sp.set('cpa', state.includeDiyTaxOverhead ? '1' : '0');
-      sp.set('cpaUsd', String(state.diyTaxOverheadMonthlyUsd));
-      sp.set('lsPromo', state.useLemonSqueezyPromo ? '1' : '0');
-      sp.set('payout', state.payoutMode);
+      sp.set('gross', String(clean.monthlyGrossUsd));
+      sp.set('aov', String(clean.averageOrderValueUsd));
+      sp.set('intl', String(clean.internationalSharePct));
+      sp.set('fx', String(clean.fxConversionSharePct));
+      sp.set('rec', clean.isRecurring ? '1' : '0');
+      sp.set('disp', String(clean.chargebackRatePct));
+      sp.set('cpa', clean.includeDiyTaxOverhead ? '1' : '0');
+      sp.set('cpaUsd', String(clean.diyTaxOverheadMonthlyUsd));
+      sp.set('lsPromo', clean.useLemonSqueezyPromo ? '1' : '0');
+      sp.set('payout', clean.payoutMode);
+      const currentTab = new URLSearchParams(window.location.search).get('tab');
+      if (currentTab) sp.set('tab', currentTab);
       const url = `${window.location.origin}${window.location.pathname}?${sp.toString()}`;
       navigator.clipboard?.writeText(url).then(() => {
         (window as unknown as { showMorToast?: (m: string) => void }).showMorToast?.('Copied share link.');

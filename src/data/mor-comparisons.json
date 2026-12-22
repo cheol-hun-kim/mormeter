@@ -196,7 +196,7 @@
         },
         {
           "q": "When does Stripe DIY surpass Stripe Managed Payments?",
-          "a": "Assuming $350/mo external tax-filing overhead, DIY becomes cheaper once the 2.3% incremental fee delta on Managed Payments exceeds $350/mo (~$15,200 MRR)."
+          "a": "Assuming $350/mo external tax-filing overhead, DIY becomes cheaper once the 3.0% incremental fee delta (3.5% MoR fee minus 0.5% Stripe Tax) on Managed Payments exceeds $350/mo (~$11,667/mo gross)."
         },
         {
           "q": "Do both include chargeback handling?",

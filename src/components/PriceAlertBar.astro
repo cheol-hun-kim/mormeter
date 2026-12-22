@@ -22,7 +22,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
         Get alerted when Paddle, Polar, Creem, or Stripe change SaaS fees
       </strong>
       <span class="field-hint">
-        Verified cross-border, FX, and MoR fee updates only. Zero spam.
+        Verified cross-border, FX, and MoR fee updates only. Unsubscribe anytime—see our <a href="/privacy/" style="text-decoration: underline;">Privacy Policy</a>.
       </span>
     </div>
 
@@ -99,13 +99,17 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           reqHeaders.Authorization = 'Bearer ' + supabaseAnon;
         }
 
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var reqTimer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+
         fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/email_subscribers', {
           method: 'POST',
           headers: reqHeaders,
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
             site: 'mormeter',
             email: email,
-            source_path: (root && root.getAttribute('data-source-path')) || '/'
+            source_path: String((root && root.getAttribute('data-source-path')) || '/').slice(0, 200)
           })
         })
           .then(function (res) {
@@ -124,6 +128,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
             }
           })
           .finally(function () {
+            if (reqTimer) clearTimeout(reqTimer);
             btn.disabled = false;
             btn.textContent = prevLabel;
           });

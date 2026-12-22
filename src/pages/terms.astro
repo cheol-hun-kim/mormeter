@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDisclosureText } from '../lib/affiliates';
+
+const disclosure = getDisclosureText();
+---
+
+<BaseLayout
+  title="Terms of Use — MoRMeter"
+  description="Terms of use, estimates-only disclaimer, tax and legal disclaimers, affiliate disclosures, and acceptable use rules for MoRMeter."
+  canonicalPath="/terms/"
+>
+  <section class="section-pad">
+    <div class="container" style="display: flex; flex-direction: column; gap: 24px;">
+      <span class="badge badge-neutral" style="align-self: flex-start;">Effective December 19, 2026</span>
+      <h1 class="hero-title">Terms of Use</h1>
+
+      <div class="surface-card prose" style="display: flex; flex-direction: column; gap: 16px;">
+        <p>
+          By accessing or using MoRMeter (<code>mormeter.com</code>), you agree to these Terms of Use. If you do not agree, please stop using the site.
+        </p>
+
+        <h3>1. Estimates Only — Not Tax, Legal, or Financial Advice</h3>
+        <p>
+          All Merchant of Record fee models, net take-home figures, break-even thresholds, cross-border surcharges, currency conversion assumptions, and tax compliance overhead comparisons published on MoRMeter are <strong>informational estimates only</strong>. They do not constitute tax, legal, accounting, or financial advice.
+        </p>
+        <p>
+          Actual vendor pricing, payout fees, chargeback rules, promotional discounts, and indirect tax obligations vary by contract, entity jurisdiction, buyer location, and transaction mix. Always confirm current pricing and legal obligations directly with each provider and a qualified tax or legal advisor before migrating billing infrastructure.
+        </p>
+
+        <h3>2. Affiliate &amp; Partner Disclosures</h3>
+        <p>
+          {disclosure} Sponsored relationships do not alter the underlying fee formulas or sorting logic used in our calculators.
+        </p>
+
+        <h3>3. Acceptable Use &amp; Third-Party Links</h3>
+        <ul>
+          <li>You may use the calculators and export CSV summaries for your internal evaluation and planning.</li>
+          <li>You may not scrape, overload, reverse-engineer, or disrupt the site or its supporting infrastructure.</li>
+          <li>Outbound links to Paddle, Polar.sh, Creem, Dodo Payments, Stripe, and other providers lead to independent third-party sites governed by their own terms and privacy policies.</li>
+        </ul>
+
+        <h3>4. Intellectual Property</h3>
+        <p>
+          Site design, original modeling code, copy, and structured comparison datasets are owned by MoRMeter. Provider names and trademarks belong to their respective owners and are used solely for comparative identification.
+        </p>
+
+        <h3>5. Disclaimer of Warranties &amp; Limitation of Liability</h3>
+        <p>
+          MoRMeter is provided on an "as is" and "as available" basis without warranties of any kind, express or implied, including accuracy, completeness, or fitness for a particular purpose. To the fullest extent permitted by law, MoRMeter and its operator are not liable for any direct, indirect, incidental, or consequential losses arising from reliance on site estimates or third-party vendor decisions.
+        </p>
+
+        <h3>6. Privacy &amp; Contact</h3>
+        <p>
+          Our handling of optional newsletter emails and anonymized event counts is explained in our <a href="/privacy/">Privacy Policy</a>. Questions about these Terms may be sent to <a href="mailto:1286orbital21@gmail.com">1286orbital21@gmail.com</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

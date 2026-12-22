@@ -240,7 +240,12 @@ export function calculateMorCosts(rawInput: Partial<MorWorkloadInput>): MorCompa
     input.monthlyGrossUsd > 0 ? round2((lsTotalFees / input.monthlyGrossUsd) * 100) : 0;
 
   const prelim: MorPlatformResult[] = (pricingData.platforms as MorPlatformSpec[]).map((spec) => {
-    let chosenTierName = spec.fixedMonthlyUsd > 0 ? `$${spec.fixedMonthlyUsd}/mo` : 'Standard';
+    let chosenTierName =
+      spec.id === 'stripeManaged' && input.useLemonSqueezyPromo
+        ? 'LS Migration Promo'
+        : spec.fixedMonthlyUsd > 0
+          ? `$${spec.fixedMonthlyUsd}/mo`
+          : 'Standard';
     let bestBreakdown = computeTieredBreakdown(
       spec.basePct,
       spec.fixedPerTxUsd,

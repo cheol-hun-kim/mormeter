@@ -12,6 +12,7 @@ create table if not exists public.affiliate_clicks (
 
 alter table public.affiliate_clicks enable row level security;
 
+revoke all on table public.affiliate_clicks from anon, authenticated;
 grant insert on table public.affiliate_clicks to anon;
 
 drop policy if exists "Allow anonymous bounded click inserts" on public.affiliate_clicks;
@@ -52,6 +53,8 @@ create unique index if not exists idx_email_subscribers_site_lower_email
   on public.email_subscribers (site, lower(email));
 
 alter table public.email_subscribers enable row level security;
+
+revoke all on table public.email_subscribers from anon, authenticated;
 grant insert on table public.email_subscribers to anon;
 
 drop policy if exists "Allow anonymous bounded email signup" on public.email_subscribers;

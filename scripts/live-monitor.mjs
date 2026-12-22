@@ -66,7 +66,9 @@ export function evaluateHttpChecks(pages) {
     '/lemon-squeezy-migration/',
     '/compare/paddle-vs-polar/',
     '/scenarios/indie-saas-10k-mrr-global-vat/',
-    '/methodology/'
+    '/methodology/',
+    '/privacy/',
+    '/terms/'
   ];
   for (const route of requiredPages) {
     const page = byPath.get(route);
@@ -188,6 +190,8 @@ async function runHttpSuite(baseUrl) {
     '/compare/paddle-vs-polar/',
     '/scenarios/indie-saas-10k-mrr-global-vat/',
     '/methodology/',
+    '/privacy/',
+    '/terms/',
     '/nonexistent-monitor-404-check'
   ];
   const results = await Promise.all([
@@ -358,16 +362,26 @@ async function sendAlertWebhook(webhookUrl, text) {
     console.warn('[WARN] Webhook URL is missing or not an allowlisted Discord/Slack HTTPS endpoint.');
     return false;
   }
-  const res = await fetch(webhookUrl.trim(), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ content: text })
-  });
-  if (!res.ok) {
-    console.error(`[ERROR] Webhook delivery failed with HTTP ${res.status}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch(webhookUrl.trim(), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({ content: text, text })
+    });
+    if (!res.ok) {
+      console.error(`[ERROR] Webhook delivery failed with HTTP ${res.status}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error(`[ERROR] Webhook delivery error: ${err?.message || String(err)}`);
     return false;
+  } finally {
+    clearTimeout(timer);
   }
-  return true;
 }
 
 function parseCliArgs(argv) {

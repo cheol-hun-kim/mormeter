@@ -10,6 +10,7 @@ export interface Props {
   canonicalPath?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   activeNav?: 'home' | 'mor' | 'migration' | 'compare' | 'methodology';
+  noindex?: boolean;
 }
 
 const {
@@ -17,7 +18,8 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   jsonLd,
-  activeNav = 'home'
+  activeNav = 'home',
+  noindex = false
 } = Astro.props;
 
 const siteBase = (Astro.site?.toString() || 'https://mormeter.com').replace(/\/$/, '');
@@ -36,6 +38,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
 
     <meta property="og:type" content="website" />
@@ -425,7 +428,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
             Transparent net take-home modeling for Paddle, Polar.sh, Creem, Dodo Payments, Stripe Managed Payments, and Stripe Billing + Tax.
           </p>
           <p class="footer-meta">
-            Rates verified {pricingData.lastVerified}. {disclosureText}
+            Rates verified {pricingData.lastVerified}. Estimates only—not tax, legal, or financial advice. {disclosureText}
           </p>
         </div>
 
@@ -436,6 +439,7 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           <a href="/compare/stripe-vs-paddle/">Stripe vs Paddle</a>
           <a href="/methodology/">Methodology</a>
           <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Use</a>
           <a href="/llms.txt">llms.txt</a>
         </div>
       </div>
@@ -500,6 +504,15 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
           }, 2600);
         };
 
+        function getReferrerHost() {
+          try {
+            if (!document.referrer) return null;
+            return new URL(document.referrer).hostname.slice(0, 120) || null;
+          } catch (err) {
+            return null;
+          }
+        }
+
         function sendClickTelemetry(partnerName) {
           if (!partnerName || !supabaseUrl || !supabaseAnon) return;
           var headers = {
@@ -518,8 +531,8 @@ const supabaseAnon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
               body: JSON.stringify({
                 site: 'mormeter',
                 partner: partnerName,
-                page_path: window.location.pathname,
-                referrer: document.referrer || null
+                page_path: String(window.location.pathname || '/').slice(0, 200),
+                referrer: getReferrerHost()
               })
             }).catch(function () {});
           } catch (err) {}

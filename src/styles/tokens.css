@@ -16,6 +16,7 @@
   /* 10% Brand Accent (Fintech Emerald - 7.68:1 contrast with #FFFFFF) */
   --bg-accent: #065F46;
   --bg-accent-hover: #064E3B;
+  --focus-ring: #065F46;
 
   /* Semantic Typography */
   --text-primary: #080908;
@@ -62,6 +63,7 @@
 
   --bg-accent: #065F46;
   --bg-accent-hover: #047857;
+  --focus-ring: #34D399;
 
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;

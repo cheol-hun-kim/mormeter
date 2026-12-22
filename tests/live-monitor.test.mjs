@@ -15,6 +15,8 @@ function makeHealthyPages() {
     { path: '/compare/paddle-vs-polar/', status: 200, body: '<h1>Paddle vs Polar.sh</h1><div>Head-to-Head</div>' },
     { path: '/scenarios/indie-saas-10k-mrr-global-vat/', status: 200, body: '<h1>Scenario</h1>' },
     { path: '/methodology/', status: 200, body: '<h1>Methodology</h1><p>Stripe Managed Payments: +0.7%</p>' },
+    { path: '/privacy/', status: 200, body: '<h1>Privacy Policy</h1>' },
+    { path: '/terms/', status: 200, body: '<h1>Terms of Use</h1>' },
     { path: '/nonexistent-monitor-404-check', status: 404, body: '<h1>404 - MoRMeter</h1>' }
   ];
 }
@@ -45,7 +47,7 @@ test('evaluateHttpChecks passes clean MoRMeter fixture and catches regressions',
   const broken = makeHealthyPages().map((p) => ({ ...p }));
   broken[0].body = '<div class="kpi-strip">KPI</div><h1>Late</h1><p>NaN</p>';
   broken[6].body = '<h1>Methodology</h1><span>StripeManaged:</span>';
-  broken[7].status = 200;
+  broken[9].status = 200;
 
   const res = evaluateHttpChecks(broken);
   assert.equal(res.ok, false);

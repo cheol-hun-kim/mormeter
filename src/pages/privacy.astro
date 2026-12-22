@@ -23,10 +23,10 @@ const disclosure = getDisclosureText();
         <h3>1. Information We Collect</h3>
         <ul>
           <li>
-            <strong>Voluntary Newsletter Signups:</strong> If you subscribe to fee-change updates, we store the email address you submit in our <code>email_subscribers</code> table.
+            <strong>Voluntary Newsletter Signups:</strong> If you subscribe to fee-change updates, we store the email address you submit and the page path where you subscribed in our <code>email_subscribers</code> table.
           </li>
           <li>
-            <strong>Anonymized Click &amp; Referral Counts:</strong> When you click an outbound partner link or arrive from an AI search referrer, we record non-personal event metadata (partner name, page path, and referrer domain) without storing names, payment details, or personal profiles.
+            <strong>Anonymized Click &amp; Referral Counts:</strong> When you click an outbound partner link or arrive from an AI search referrer, we record non-personal event metadata (partner name, page path truncated to 200 characters, and <strong>referrer hostname only</strong>—never full referrer URLs or query strings) without storing names, payment details, or personal profiles.
           </li>
           <li>
             <strong>Server &amp; Edge Logs:</strong> Standard HTTP request logs (such as IP address and user-agent) are processed briefly by our edge hosting provider for security, caching, and abuse prevention.
@@ -35,22 +35,30 @@ const disclosure = getDisclosureText();
 
         <h3>2. Third-Party Processors &amp; International Transfers</h3>
         <p>
-          To deliver the site and handle optional newsletter signups, data may be transmitted over HTTPS and processed by the following infrastructure providers in the United States and global edge locations:
+          To deliver the site and handle optional newsletter signups, limited data may be transmitted over HTTPS and processed by the following infrastructure providers in the United States and global edge locations:
         </p>
         <ul>
-          <li><strong>Cloudflare, Inc. (Cloudflare Pages):</strong> Static site delivery, edge security, and standard request telemetry.</li>
+          <li><strong>Cloudflare, Inc. (Cloudflare Workers Static Assets):</strong> Static site delivery, edge security, and standard request telemetry.</li>
           <li><strong>Supabase, Inc.:</strong> Storage of voluntary <code>email_subscribers</code> addresses and anonymized outbound click counts.</li>
+          <li><strong>Google LLC (Google Fonts):</strong> Webfont stylesheets and font files loaded from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>, which receive your standard HTTP request headers (including IP address).</li>
           <li><strong>Outbound Partner Sites:</strong> Clicking sponsored partner links (Paddle, Polar.sh, Creem, Dodo Payments, Stripe) takes you to external merchant websites governed by their own privacy policies. {disclosure}</li>
         </ul>
 
-        <h3>3. Cookies &amp; Local Storage</h3>
+        <h3>3. Cookies &amp; Browser Storage</h3>
         <p>
-          MoRMeter uses browser <code>localStorage</code> solely to remember your Light/Night theme preference and does not run third-party ad-tracking pixels.
+          MoRMeter does not set advertising cookies or run third-party ad-tracking pixels. We use browser <code>localStorage</code> (<code>mormeter-theme</code>) solely to remember your Light/Night theme preference, and <code>sessionStorage</code> (<code>mm-ai-ref</code>) solely to deduplicate anonymized AI-search referral counts within a single browser tab session.
         </p>
 
-        <h3>4. Data Retention, Deletion &amp; Contact</h3>
+        <h3>4. Retention, Unsubscribe &amp; Your Privacy Rights (GDPR / CCPA)</h3>
+        <ul>
+          <li><strong>Retention:</strong> Newsletter email addresses are kept until you unsubscribe or request deletion. Anonymized outbound click counts carry no personal identifiers and are retained for aggregate trend monitoring.</li>
+          <li><strong>Legal Basis &amp; Non-Sale:</strong> We process newsletter emails on the basis of your explicit consent (GDPR Art. 6(1)(a)) and anonymized operational logs under legitimate interest (security and service integrity). We do <strong>not</strong> sell or share personal information for cross-context behavioral advertising under the CCPA/CPRA.</li>
+          <li><strong>Access, Deletion &amp; Unsubscribe:</strong> You may unsubscribe or request access, correction, export, or deletion of your email address at any time by emailing <a href="mailto:1286orbital21@gmail.com">1286orbital21@gmail.com</a>. Requests are processed promptly (typically within 7 business days).</li>
+        </ul>
+
+        <h3>5. Operator &amp; Privacy Contact</h3>
         <p>
-          You may request access to, correction of, or deletion/unsubscription of your email address at any time by writing to <a href="mailto:1286orbital21@gmail.com">1286orbital21@gmail.com</a>. Requests are handled promptly.
+          MoRMeter is operated independently by Cheolhoon Kim. For privacy inquiries or data-deletion requests, contact <a href="mailto:1286orbital21@gmail.com">1286orbital21@gmail.com</a>. See also our <a href="/terms/">Terms of Use</a>.
         </p>
       </div>
     </div>
