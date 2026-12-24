@@ -24,7 +24,7 @@ export function isAllowedWebhookUrl(rawUrl) {
     if (parsed.protocol !== 'https:') return false;
     const h = parsed.hostname.toLowerCase();
     return (
-      ((h === 'discord.com' || h === 'discordapp.com' || h.endsWith('.discord.com')) &&
+      ((h === 'discord.com' || h === 'discordapp.com') &&
         parsed.pathname.startsWith('/api/webhooks/')) ||
       (h === 'hooks.slack.com' && parsed.pathname.startsWith('/services/'))
     );
@@ -258,9 +258,12 @@ async function querySupabaseMetrics(supabaseUrl, serviceRoleKey) {
   const sinceIso = new Date(Date.now() - 14 * 86400 * 1000).toISOString();
   const headers = {
     apikey: serviceRoleKey,
-    Authorization: `Bearer ${serviceRoleKey}`,
-    Prefer: 'count=exact'
+    Prefer: 'count=exact',
+    Range: '0-0'
   };
+  if (!serviceRoleKey.startsWith('sb_')) {
+    headers.Authorization = `Bearer ${serviceRoleKey}`;
+  }
 
   let clicks14d = 0;
   let subscribersCount = 0;
@@ -405,15 +408,24 @@ async function main() {
 
     const webhook = process.env.DISCORD_WEBHOOK_URL || '';
     if (isAllowedWebhookUrl(webhook)) {
-      const res = await fetch(webhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: reportText })
-      });
-      if (!res.ok) {
-        throw new Error(`Discord webhook failed with HTTP ${res.status}`);
+      const payloadText = reportText.length > 1900 ? `${reportText.slice(0, 1897)}...` : reportText;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch(webhook, {
+          method: 'POST',
+          redirect: 'error',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: payloadText })
+        });
+        if (!res.ok) {
+          throw new Error(`Discord webhook failed with HTTP ${res.status}`);
+        }
+        console.log('Delivered MoRMeter CEO report to Discord.');
+      } finally {
+        clearTimeout(timer);
       }
-      console.log('Delivered MoRMeter CEO report to Discord.');
     } else if (webhook) {
       throw new Error('Blocked DISCORD_WEBHOOK_URL outside Discord/Slack allowlist');
     }

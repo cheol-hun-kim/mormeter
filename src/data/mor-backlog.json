@@ -131,6 +131,204 @@
           "a": "Yes—for European buyers, local EUR/GBP checkout often lifts paid conversion enough to justify FX modeling."
         }
       ]
+    },
+    {
+      "slug": "indie-dev-tool-29-dollar-global",
+      "category": "Developer Tools",
+      "title": "$29/mo Developer Tool SaaS: Comparing Global MoRs at $8K MRR",
+      "metaDescription": "Model real checkout, cross-border, FX, and tax costs for an $8,000/mo developer tool priced at $29/mo across 6 payment providers.",
+      "preset": {
+        "monthlyGrossUsd": 8000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 65,
+        "fxConversionSharePct": 25,
+        "isRecurring": true,
+        "chargebackRatePct": 0.15,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$8,000/mo across ~276 developer customers at $29/mo (65% non-US cards).",
+      "whyPlatformWins": "With 65% international buyers, zero-surcharge MoRs reduce cross-border drag relative to platforms charging +1.5% on non-US cards.",
+      "faqs": [
+        {
+          "q": "Do developer tools typically skew heavily international?",
+          "a": "Yes—open-source and CLI tools commonly see 55% to 75% non-US buyers, making international card surcharges a primary cost driver."
+        },
+        {
+          "q": "Should $8K MRR dev tools pay for external VAT filing software?",
+          "a": "External tax filing overhead ($250/mo) represents over 3% of gross revenue at $8K MRR, often pushing total Stripe DIY cost above flat MoRs."
+        },
+        {
+          "q": "How do fixed per-transaction fees affect $29 plans?",
+          "a": "A $0.40–$0.50 fixed fee adds roughly 1.38%–1.72% on every $29 monthly invoice."
+        }
+      ]
+    },
+    {
+      "slug": "agency-retainer-1200-invoice-mor",
+      "category": "High-Ticket B2B",
+      "title": "$1,200 Monthly Retainer SaaS: Fixed Fee Dilution vs Percentage Markups",
+      "metaDescription": "Compare percentage-driven MoR fees against Stripe DIY for high-ticket $1,200/mo B2B contracts at $36,000 MRR.",
+      "preset": {
+        "monthlyGrossUsd": 36000,
+        "averageOrderValueUsd": 1200,
+        "internationalSharePct": 40,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.05,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 350,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$36,000/mo across 30 high-ticket $1,200/mo B2B subscriptions.",
+      "whyPlatformWins": "At a $1,200 invoice size, the $0.30–$0.50 fixed transaction fee shrinks below 0.05%, so pure percentage fees decide the winner.",
+      "faqs": [
+        {
+          "q": "Why do percentage rates matter more than fixed fees on $1,200 invoices?",
+          "a": "A $0.50 fixed fee is only 0.04% of $1,200, so each 1.0% difference in markup equals $360/mo at $36K MRR."
+        },
+        {
+          "q": "Do B2B invoices require VAT ID validation and reverse-charge handling?",
+          "a": "Yes—MoRs automate reverse-charge VAT invoices for verified business tax IDs across the EU and UK."
+        },
+        {
+          "q": "When does Stripe DIY make sense for high-ticket retainers?",
+          "a": "Once gross volume grows large enough that a $350/mo tax stack costs less than the incremental MoR percentage spread."
+        }
+      ]
+    },
+    {
+      "slug": "mobile-web-checkout-19-dollar-hybrid",
+      "category": "Web-to-App Billing",
+      "title": "App Store Alternative Web Checkout ($19/mo): Net Margin After MoR Fees",
+      "metaDescription": "Compare web subscription MoR net take-home at $19/mo ($25K MRR) against mobile store commissions.",
+      "preset": {
+        "monthlyGrossUsd": 25000,
+        "averageOrderValueUsd": 19,
+        "internationalSharePct": 55,
+        "fxConversionSharePct": 35,
+        "isRecurring": true,
+        "chargebackRatePct": 0.25,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 300,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$25,000/mo consumer/prosumer web checkout migrated from in-app billing at $19/mo.",
+      "whyPlatformWins": "Web-based MoRs keep effective fees around 5%–7% instead of 15%–30% app store cuts while handling global digital VAT automatically.",
+      "faqs": [
+        {
+          "q": "How much margin is recovered moving $19/mo subscriptions to web MoR checkout?",
+          "a": "Compared to a 15%–30% store fee, a ~5.5%–6.8% effective MoR fee preserves substantially higher net revenue per subscriber."
+        },
+        {
+          "q": "Do web-to-app checkouts experience higher dispute rates?",
+          "a": "Consumer renewals often run around 0.2%–0.3% chargebacks, making per-dispute fees ($20–$25) worth modeling."
+        },
+        {
+          "q": "Why model 35% FX conversion for consumer apps?",
+          "a": "Consumer web checkout converts better when showing local EUR, GBP, JPY, or CAD prices."
+        }
+      ]
+    },
+    {
+      "slug": "b2b-seat-based-99-dollar-20k-mrr",
+      "category": "B2B Seat-Based",
+      "title": "$99/mo Seat-Based SaaS ($20K MRR): Polar vs Paddle vs Creem Breakdown",
+      "metaDescription": "Side-by-side MoR comparison for a $20,000/mo B2B team product with $99 average monthly invoices and 50% international buyers.",
+      "preset": {
+        "monthlyGrossUsd": 20000,
+        "averageOrderValueUsd": 99,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 20,
+        "isRecurring": true,
+        "chargebackRatePct": 0.1,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 300,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$20,000/mo B2B SaaS across ~202 team accounts at $99/mo average invoice.",
+      "whyPlatformWins": "At $20K MRR with 50% international cards, Creem and tiered Polar plans trim recurring fee drag below standard 5% flat baselines.",
+      "faqs": [
+        {
+          "q": "What is the effective fee difference at $99 AOV?",
+          "a": "Fixed fees of $0.40–$0.50 add roughly 0.4%–0.5%, so blended rates reflect base percentage plus cross-border exposure."
+        },
+        {
+          "q": "Does switching to annual seat billing lower effective MoR costs?",
+          "a": "Yes—billing once a year cuts fixed per-transaction fees by roughly 11/12 while lowering involuntary churn."
+        },
+        {
+          "q": "Does Polar auto-upgrade tiers at $20K MRR?",
+          "a": "MoRMeter automatically tests Starter, Pro, Growth, and Scale and displays whichever minimizes total monthly spend."
+        }
+      ]
+    },
+    {
+      "slug": "micro-saas-one-time-lifetime-49-deal",
+      "category": "One-Time / Lifetime Deals",
+      "title": "$49 One-Time License & Lifetime Deal ($12K/mo): Non-Recurring MoR Fees",
+      "metaDescription": "Compare true fees on non-recurring $49 digital software licenses without subscription billing add-ons.",
+      "preset": {
+        "monthlyGrossUsd": 12000,
+        "averageOrderValueUsd": 49,
+        "internationalSharePct": 60,
+        "fxConversionSharePct": 30,
+        "isRecurring": false,
+        "chargebackRatePct": 0.3,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$12,000/mo in one-time $49 software licenses with recurring billing turned off.",
+      "whyPlatformWins": "Turning off recurring billing removes Stripe Billing (+0.7%) and recurring MoR surcharges, revealing the true gap on one-time global sales.",
+      "faqs": [
+        {
+          "q": "Are one-time digital license sales still subject to EU/UK VAT?",
+          "a": "Yes—global indirect tax rules cover both subscriptions and one-time downloadable software or license keys."
+        },
+        {
+          "q": "Why model a 0.3% chargeback rate on lifetime deals?",
+          "a": "One-time promo launches often see slightly higher buyer disputes than steady B2B renewals."
+        },
+        {
+          "q": "How much does disabling recurring mode save on Stripe?",
+          "a": "Removing Stripe Billing saves +0.7% on gross volume ($84/mo at $12K/mo)."
+        }
+      ]
+    },
+    {
+      "slug": "high-dispute-digital-templates-15k-mrr",
+      "category": "Dispute & Risk Modeling",
+      "title": "High-Dispute Digital Assets (0.6% Chargebacks): Fee Impact at $15K/mo",
+      "metaDescription": "See how $20 vs $25 per-dispute fees impact monthly net revenue for consumer digital products at a 0.6% chargeback rate.",
+      "preset": {
+        "monthlyGrossUsd": 15000,
+        "averageOrderValueUsd": 29,
+        "internationalSharePct": 50,
+        "fxConversionSharePct": 25,
+        "isRecurring": false,
+        "chargebackRatePct": 0.6,
+        "includeDiyTaxOverhead": true,
+        "diyTaxOverheadMonthlyUsd": 250,
+        "payoutMode": "local"
+      },
+      "useCaseSummary": "$15,000/mo consumer templates/plugins experiencing ~0.6% monthly chargebacks.",
+      "whyPlatformWins": "Modeling dispute fees explicitly prevents surprises—even small per-dispute fee gaps compound when transaction counts exceed 500/mo.",
+      "faqs": [
+        {
+          "q": "How many disputes occur at $15K/mo, $29 AOV, and 0.6% chargeback rate?",
+          "a": "Roughly 517 transactions × 0.6% equals ~3 chargebacks per month (~$60–$75/mo in dispute fees alone)."
+        },
+        {
+          "q": "Do MoRs protect accounts from sudden dispute thresholds?",
+          "a": "All providers enforce card-network monitoring thresholds around 0.65%–0.9%, so reducing disputes remains critical regardless of MoR."
+        },
+        {
+          "q": "Should refund policies be clearer than dispute responses?",
+          "a": "Yes—proactive refunds typically cost less than $20–$25 dispute fees plus lost product revenue."
+        }
+      ]
     }
   ]
 }

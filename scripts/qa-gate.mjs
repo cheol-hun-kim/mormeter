@@ -79,8 +79,32 @@ async function runGate3() {
     if (/\.innerHTML\s*=/.test(content)) { fail('Gate 3', `Direct innerHTML assignment in ${rel}`); g3Errors++; }
   }
 
+  const affiliates = JSON.parse(
+    await fs.readFile(path.join(ROOT_DIR, 'src', 'config', 'affiliates.json'), 'utf8')
+  );
+  for (const [key, partner] of Object.entries(affiliates.partners || {})) {
+    try {
+      const parsed = new URL(partner.url);
+      if (parsed.protocol !== 'https:' || !(partner.allowedHosts || []).includes(parsed.hostname)) {
+        fail('Gate 3', `Partner "${key}" URL is not HTTPS or host is not allowlisted: ${partner.url}`);
+        g3Errors++;
+      }
+    } catch {
+      fail('Gate 3', `Partner "${key}" has invalid URL: ${partner.url}`);
+      g3Errors++;
+    }
+  }
+
   const headersFile = await fs.readFile(path.join(ROOT_DIR, 'public', '_headers'), 'utf8');
-  for (const h of ['X-Frame-Options', 'X-Content-Type-Options', 'Content-Security-Policy']) {
+  for (const h of [
+    'X-Frame-Options',
+    'X-Content-Type-Options',
+    'Referrer-Policy',
+    'Strict-Transport-Security',
+    'Content-Security-Policy',
+    "object-src 'none'",
+    "frame-ancestors 'none'"
+  ]) {
     if (!headersFile.includes(h)) { fail('Gate 3', `Missing ${h} in public/_headers`); g3Errors++; }
   }
 

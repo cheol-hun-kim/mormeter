@@ -10,6 +10,9 @@ create table if not exists public.affiliate_clicks (
   referrer text null check (referrer is null or char_length(referrer) <= 500)
 );
 
+alter table public.affiliate_clicks
+  add column if not exists site text not null default 'mormeter';
+
 alter table public.affiliate_clicks enable row level security;
 
 revoke all on table public.affiliate_clicks from anon, authenticated;
@@ -21,15 +24,31 @@ create policy "Allow anonymous bounded click inserts"
   for insert
   to anon
   with check (
-    site in ('stackmeter', 'mormeter')
-    and partner in (
-      'make', 'n8nCloud', 'n8nSelfHosted', 'openrouter',
-      'runpod', 'vast', 'lambda',
-      'vapi', 'retell', 'bland', 'deepgram',
-      'paddle', 'polar', 'creem', 'dodo', 'stripeManaged', 'stripeDiy',
-      'ai_ref_chatgpt', 'ai_ref_perplexity', 'ai_ref_claude', 'ai_ref_gemini'
+    (
+      (
+        site = 'stackmeter'
+        and partner in (
+          'make', 'n8nCloud', 'n8nSelfHosted', 'openrouter',
+          'runpod', 'vast', 'lambda',
+          'vapi', 'retell', 'bland', 'deepgram',
+          'ai_ref_chatgpt', 'ai_ref_perplexity', 'ai_ref_claude', 'ai_ref_gemini'
+        )
+      )
+      or
+      (
+        site = 'mormeter'
+        and partner in (
+          'paddle', 'polar', 'creem', 'dodo', 'stripeManaged', 'stripeDiy',
+          'ai_ref_chatgpt', 'ai_ref_perplexity', 'ai_ref_claude', 'ai_ref_gemini'
+        )
+      )
     )
     and page_path like '/%'
+    and char_length(page_path) <= 200
+    and (
+      referrer is null
+      or (char_length(referrer) <= 200 and referrer ~ '^[^/?#\s]+$')
+    )
   );
 
 create index if not exists idx_affiliate_clicks_site_created
@@ -49,6 +68,10 @@ create table if not exists public.email_subscribers (
   )
 );
 
+alter table public.email_subscribers
+  add column if not exists site text not null default 'mormeter';
+
+drop index if exists public.idx_email_subscribers_lower_email;
 create unique index if not exists idx_email_subscribers_site_lower_email
   on public.email_subscribers (site, lower(email));
 
@@ -67,4 +90,5 @@ create policy "Allow anonymous bounded email signup"
     and char_length(email) between 5 and 254
     and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
     and source_path like '/%'
+    and char_length(source_path) <= 200
   );

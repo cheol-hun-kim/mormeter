@@ -47,7 +47,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/
-          if [ -n "$(git status --porcelain)" ]; then
+          if [ -n "$(git status --porcelain src/data/)" ]; then
             git commit -m "chore(growth): expand weekly MoRMeter scenarios"
             git pull --rebase --autostash origin main
             git push origin main
@@ -65,3 +65,11 @@ jobs:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: node scripts/weekly-growth-agent.mjs --report
+
+      - name: Notify CEO on workflow failure
+        if: failure()
+        env:
+          SITE_URL: https://mormeter.com
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          node scripts/live-monitor.mjs --workflow-failure --workflow "MoRMeter Weekly Growth & CEO Briefing" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
